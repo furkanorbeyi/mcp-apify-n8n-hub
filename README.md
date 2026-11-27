@@ -1,2 +1,38 @@
-# mcp-apify-n8n-hub
-Curated hub of fast, zero-browser Apify Actors, Claude/Cursor MCP Servers &amp; n8n Workflows (Pay-Per-Event, ~1s runtime)
+# MCP Servers, Apify Actors & n8n Data Pipelines Hub
+
+A growing collection of **ultra-fast, zero-browser** data extraction APIs and **Model Context Protocol (MCP) Servers** built for **Claude Desktop, Cursor, n8n, Make, and autonomous AI agents**.
+
+### Why Choose These Tools?
+- **~1 Second Runtime:** Direct HTTP / JSON / XML / Cheerio engines — zero heavy headless browser overhead.
+- **Pay-Per-Event Pricing ($2 / 1,000 results):** No monthly subscriptions. Pay only for the exact structured items you extract.
+- **24/7 Automated Canary Monitoring:** Every live Actor is continuously tested and auto-healed when upstream websites change.
+
+---
+
+## Live Production Catalog (5 Active Tools)
+
+| Tool | Engine | Speed | Pricing | Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **US FDA Drug Enforcement & Recall Alerts API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openfda-drug-recalls) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openfda-drug-recalls) |
+| **US Federal Register New Regulations & Rules API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/federal-register-us-rules) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-federal-register-us-rules) |
+| **NIST NVD Latest Cybersecurity CVEs JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/nvd-cve-security-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-nvd-cve-security-feed) |
+| **Hugging Face Top AI Models & Downloads API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-models) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-models) |
+| **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
+
+---
+
+## Quick MCP Setup (Claude Desktop / Cursor)
+Use the official Apify MCP Server with any tool above:
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/openfda-drug-recalls"],
+      "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
+    }
+  }
+}
+```
+
+*Need a custom niche data feed or MCP server? Open an Issue in this repository!*
