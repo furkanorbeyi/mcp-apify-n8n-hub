@@ -13,11 +13,11 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
-| **US FDA Drug Enforcement & Recall Alerts API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openfda-drug-recalls) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openfda-drug-recalls) |
-| **US Federal Register New Regulations & Rules API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/federal-register-us-rules) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-federal-register-us-rules) |
+| **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
 | **NIST NVD Latest Cybersecurity CVEs JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/nvd-cve-security-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-nvd-cve-security-feed) |
 | **Hugging Face Top AI Models & Downloads API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-models) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-models) |
-| **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
+| **US Federal Register New Regulations & Rules API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/federal-register-us-rules) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-federal-register-us-rules) |
+| **US FDA Drug Enforcement & Recall Alerts API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openfda-drug-recalls) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openfda-drug-recalls) |
 
 ---
 
@@ -28,7 +28,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/openfda-drug-recalls"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/producthunt-frontpage-rss"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
