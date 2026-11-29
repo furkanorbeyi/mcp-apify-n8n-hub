@@ -9,10 +9,12 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (5 Active Tools)
+## Live Production Catalog (7 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **Hacker News Live Stories & Points API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-algolia-latest-stories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-algolia-latest-stories) |
+| **Ask HN Startup Pain Points & Market Research API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-ask-painpoints-api) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-ask-painpoints-api) |
 | **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
 | **NIST NVD Latest Cybersecurity CVEs JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/nvd-cve-security-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-nvd-cve-security-feed) |
 | **Hugging Face Top AI Models & Downloads API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-models) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-models) |
@@ -28,7 +30,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/producthunt-frontpage-rss"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/hn-algolia-latest-stories"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
