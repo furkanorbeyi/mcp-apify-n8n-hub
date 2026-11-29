@@ -9,10 +9,12 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (7 Active Tools)
+## Live Production Catalog (9 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **GitHub Global Security Advisories & CVEs API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/github-security-advisories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-github-security-advisories) |
+| **OpenLibrary Daily Trending Books & Authors API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openlibrary-trending-books) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openlibrary-trending-books) |
 | **Hacker News Live Stories & Points API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-algolia-latest-stories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-algolia-latest-stories) |
 | **Ask HN Startup Pain Points & Market Research API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-ask-painpoints-api) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-ask-painpoints-api) |
 | **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
@@ -30,7 +32,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/hn-algolia-latest-stories"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/github-security-advisories"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
