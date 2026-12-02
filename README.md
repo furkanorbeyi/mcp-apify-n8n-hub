@@ -9,10 +9,14 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (15 Active Tools)
+## Live Production Catalog (19 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **DeFiLlama Top Crypto Yield & APY Pools API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/defillama-top-yields-pools) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-defillama-top-yields-pools) |
+| **All-in-One Remote Tech Jobs Aggregator (4 Sources)** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/remote-tech-jobs-aggregator) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-remote-tech-jobs-aggregator) |
+| **techcrunch-ai-startup-rss** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/techcrunch-ai-startup-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-techcrunch-ai-startup-rss) |
+| **cloudflare-radar-outages** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/cloudflare-radar-outages) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-cloudflare-radar-outages) |
 | **usgs-earthquakes-live** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/usgs-earthquakes-live) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-usgs-earthquakes-live) |
 | **rubygems-latest-gems** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/rubygems-latest-gems) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-rubygems-latest-gems) |
 | **packagist-popular-php** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/packagist-popular-php) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-packagist-popular-php) |
@@ -38,7 +42,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/usgs-earthquakes-live"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/defillama-top-yields-pools"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
