@@ -9,10 +9,19 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (23 Active Tools)
+## Live Production Catalog (25 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **Ask HN Startup Pain Points & Market Research API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-ask-painpoints-api) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-ask-painpoints-api) |
+| **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
+| **Hacker News Live Stories & Points API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-algolia-latest-stories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-algolia-latest-stories) |
+| **Hugging Face Top AI Models & Downloads API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-models) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-models) |
+| **US Federal Register New Regulations & Rules API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/federal-register-us-rules) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-federal-register-us-rules) |
+| **US FDA Drug Enforcement & Recall Alerts API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openfda-drug-recalls) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openfda-drug-recalls) |
+| **NIST NVD Latest Cybersecurity CVEs JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/nvd-cve-security-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-nvd-cve-security-feed) |
+| **CoinPaprika Live Crypto Market Tickers & Movers API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/coinpaprika-crypto-market-tickers) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-coinpaprika-crypto-market-tickers) |
+| **SEC EDGAR Form D Private Startup Funding Filings** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/sec-edgar-form-d-startup-funding) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-sec-edgar-form-d-startup-funding) |
 | **TechCrunch Venture & Startup Funding Alerts RSS** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/crunchbase-techcrunch-funding-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-crunchbase-techcrunch-funding-rss) |
 | **Jobicy Remote Software & Marketing Jobs API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/jobicy-remote-tech-jobs-api) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-jobicy-remote-tech-jobs-api) |
 | **DeFiLlama Protocols TVL & Growth Radar API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/defillama-protocols-tvl-radar) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-defillama-protocols-tvl-radar) |
@@ -29,13 +38,6 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 | **US Treasury Official Exchange Rates JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/us-treasury-fx-rates) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-us-treasury-fx-rates) |
 | **OpenLibrary Daily Trending Books & Authors API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openlibrary-trending-books) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openlibrary-trending-books) |
 | **GitHub Global Security Advisories & CVEs API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/github-security-advisories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-github-security-advisories) |
-| **Ask HN Startup Pain Points & Market Research API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-ask-painpoints-api) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-ask-painpoints-api) |
-| **Hacker News Live Stories & Points API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-algolia-latest-stories) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-algolia-latest-stories) |
-| **US Federal Register New Regulations & Rules API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/federal-register-us-rules) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-federal-register-us-rules) |
-| **US FDA Drug Enforcement & Recall Alerts API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/openfda-drug-recalls) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-openfda-drug-recalls) |
-| **Product Hunt Daily Startup Launches Atom Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/producthunt-frontpage-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-producthunt-frontpage-rss) |
-| **Hugging Face Top AI Models & Downloads API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-models) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-models) |
-| **NIST NVD Latest Cybersecurity CVEs JSON API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/nvd-cve-security-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-nvd-cve-security-feed) |
 
 ---
 
@@ -46,7 +48,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/crunchbase-techcrunch-funding-rss"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/hn-ask-painpoints-api"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
