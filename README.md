@@ -13,8 +13,8 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
-| **B2B Website Email, Phone, Social & Tech Stack Enricher** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/b2b-contact-tech-enricher) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-b2b-contact-tech-enricher) |
 | **Y Combinator Startups & Contact Emails Lead Finder** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/yc-companies-lead-finder) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-yc-companies-lead-finder) |
+| **B2B Website Email, Phone, Social & Tech Stack Enricher** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/b2b-contact-tech-enricher) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-b2b-contact-tech-enricher) |
 | **RemoteOK Structured Engineering Jobs & Salary Feed** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/remoteok-dev-jobs-feed) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-remoteok-dev-jobs-feed) |
 | **GitHub Shopify Apps & E-Commerce Tools Radar API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/github-shopify-apps-ecosystem) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-github-shopify-apps-ecosystem) |
 | **TechCrunch Venture & Startup Funding Alerts RSS** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/crunchbase-techcrunch-funding-rss) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-crunchbase-techcrunch-funding-rss) |
@@ -54,7 +54,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/b2b-contact-tech-enricher"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/yc-companies-lead-finder"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
