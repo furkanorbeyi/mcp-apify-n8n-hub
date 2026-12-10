@@ -9,10 +9,12 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (35 Active Tools)
+## Live Production Catalog (37 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **Remotive Verified Remote Software Jobs API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/remotive-remote-software-jobs) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-remotive-remote-software-jobs) |
+| **Arbeitnow Europe & Visa-Sponsor Tech Jobs API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/arbeitnow-eu-tech-jobs) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-arbeitnow-eu-tech-jobs) |
 | **Hugging Face Top Datasets Intelligence API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-datasets) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-datasets) |
 | **Hacker News Newest Tech Launches & Jobs Feed** | `cheerio` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-whoishiring-jobs) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-whoishiring-jobs) |
 | **We Work Remotely Programming Jobs RSS Feed** | `xml-feed` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/weworkremotely-dev-jobs) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-weworkremotely-dev-jobs) |
@@ -58,7 +60,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/huggingface-trending-datasets"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/remotive-remote-software-jobs"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
