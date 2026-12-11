@@ -9,10 +9,12 @@ A growing collection of **ultra-fast, zero-browser** data extraction APIs and **
 
 ---
 
-## Live Production Catalog (39 Active Tools)
+## Live Production Catalog (41 Active Tools)
 
 | Tool | Engine | Speed | Pricing | Links |
 | :--- | :--- | :--- | :--- | :--- |
+| **Shopify Store Intelligence, Installed Apps & Contact Enricher** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/shopify-store-intel-enricher) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-shopify-store-intel-enricher) |
+| **Fast LLM Website-to-Markdown Crawler (Zero Browser RAG)** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/llm-website-to-markdown-crawler) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-llm-website-to-markdown-crawler) |
 | **NPM Registry AI Agent & SDK Packages Tracker** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/npm-ai-agent-packages) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-npm-ai-agent-packages) |
 | **Hugging Face Trending AI Spaces & Demos API** | `http-json` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/huggingface-trending-spaces) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-huggingface-trending-spaces) |
 | **Hacker News Newest Tech Launches & Jobs Feed** | `cheerio` | ~1s | $2 / 1,000 items | [Run on Apify](https://apify.com/furkan_orbeyi/hn-whoishiring-jobs) · [n8n + MCP Pack](https://github.com/furkanorbeyi/mcp-n8n-hn-whoishiring-jobs) |
@@ -62,7 +64,7 @@ Use the official Apify MCP Server with any tool above:
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/npm-ai-agent-packages"],
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "furkan_orbeyi/shopify-store-intel-enricher"],
       "env": { "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>" }
     }
   }
