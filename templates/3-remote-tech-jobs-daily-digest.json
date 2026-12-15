@@ -1,20 +1,95 @@
 {
-  "name": "4-Board Deduplicated Remote Tech Jobs Tracker (Salary & Visa Flags)",
+  "name": "4-Board Deduplicated Remote Tech Jobs AI Matcher with Salary Parser, Sheets Tracker & Daily Digest",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow pulls live remote software & AI roles from **4 major boards simultaneously** (RemoteOK, Remotive, Arbeitnow, WeWorkRemotely), deduplicates reposts using stable `sourceJobId`, parses salary ranges (`salaryMin`, `salaryMax`, `salaryCurrency`), and adds normalized `visaSponsorship` and `remoteScope` (`worldwide` vs `regional`) flags.\n\n### Setup\n1. Adjust the schedule in **Daily Morning Trigger** (default: every day at 09:00).\n2. Edit **Configure Job Search** with your target `keyword` (e.g. `python`, `react`, `ai`) and optional `location`.\n3. Add your RapidAPI key in **Fetch 4-Board Remote Jobs** (`rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n4. Connect Google Sheets in **Log Jobs to Tracker Sheet**.\n\n### Customization\n- Filter only `remoteScope === \"worldwide\"` or `visaSponsorship === \"yes\"` using an **IF** node.\n- Add a Telegram, Discord, or Slack node at the end for instant daily job alerts.",
-        "height": 410,
-        "width": 480,
+        "content": "## 🌍 4-Board Remote Tech Jobs AI Matcher & Daily Digest\n\n### How it works\nThis daily job-intelligence pipeline aggregates live remote engineering & AI roles simultaneously across **4 major job boards** (RemoteOK, Remotive, Arbeitnow, WeWorkRemotely), deduplicates cross-posted listings, filters roles against your **remote scope (`worldwide`) and salary floor**, calculates an objective **Candidate Match Score (0–100)**, generates a **2-sentence tailored application pitch** using OpenAI, upserts every role idempotently into **Google Sheets**, and delivers one consolidated **Top Matches Digest** to **Slack** and **Gmail** (zero notification spam).\n\n1. **Dual Triggers & Candidate Profile:** Define your target role keyword, skill stack, minimum annual USD salary, and worldwide/visa preference once.\n2. **4-Board Aggregation & Error Guard:** Calls the unified Remote Tech Jobs endpoint via native `Header Auth` credentials and routes any transient feed errors to `Job_Feed_Errors`.\n3. **Deduplication, Scope Filter & AI Career Coach:** Deduplicates by `sourceJobId`, separates regional-only roles from worldwide matches, computes skill/salary fit, and drafts a custom application hook with `gpt-4o-mini`.\n4. **Idempotent Job Tracker & Consolidated Digest:** Updates `Job_Tracker` (`appendOrUpdate` on `jobKey`) and bundles top matches (`Match Score >= 75`) into one clean morning briefing.\n\n### Setup\n1. **RapidAPI Header Auth:** Create a Generic **Header Auth** credential with Header Name `x-rapidapi-key` and your key from `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`.\n2. **OpenAI Credential:** Connect your `OpenAI account` in **OpenAI GPT-4o-Mini Career Coach**.\n3. **Google Sheets:** Create a spreadsheet with tabs `Job_Tracker`, `Regional_Backlog`, and `Job_Feed_Errors`, then connect your Google Sheets credential.\n4. **Slack & Gmail:** Select your Slack channel and daily digest recipient email.",
+        "height": 780,
+        "width": 560,
         "color": 4
       },
-      "id": "sticky-overview-3",
+      "id": "rj-sticky-overview",
       "name": "Overview & Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -620,
-        -140
+        -740,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 1: Daily Trigger & Candidate Skill Profile\nRuns every morning at 08:30 or via 1-Click Manual Test. Customize your skills, minimum USD salary, and worldwide-only preference.",
+        "height": 540,
+        "width": 660,
+        "color": 6
+      },
+      "id": "rj-sticky-zone1",
+      "name": "Zone 1: Triggers & Candidate Profile",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 2: 4-Board Job Aggregation, Deduplication & Error Guard\nPulls RemoteOK + Remotive + Arbeitnow + WeWorkRemotely in one HTTP call, isolates feed errors, splits items, and removes duplicate job IDs.",
+        "height": 720,
+        "width": 940,
+        "color": 3
+      },
+      "id": "rj-sticky-zone2",
+      "name": "Zone 2: 4-Board Fetch & Deduplication",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 3: Remote Scope Filter, Skill Scoring & AI Application Pitch\nFilters worldwide/qualifying roles, scores each role (0–100) against candidate skills & salary, and generates a tailored 2-sentence pitch.",
+        "height": 720,
+        "width": 1060,
+        "color": 5
+      },
+      "id": "rj-sticky-zone3",
+      "name": "Zone 3: Scope Filter & OpenAI Pitch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 4: Idempotent Job Tracker Upsert & Consolidated Morning Digest\nUpserts `Job_Tracker` by `jobKey` and bundles all `Match >= 75` roles into a single clean Slack + HTML Email morning digest.",
+        "height": 720,
+        "width": 1040,
+        "color": 2
+      },
+      "id": "rj-sticky-zone4",
+      "name": "Zone 4: Tracker Sheet & Daily Digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "rj-manual-trigger",
+      "name": "Run Manual 1-Click Job Search",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -40
       ]
     },
     {
@@ -23,18 +98,19 @@
           "interval": [
             {
               "field": "days",
-              "triggerAtHour": 9
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
             }
           ]
         }
       },
-      "id": "trigger-sched-3",
-      "name": "Daily Morning Trigger",
+      "id": "rj-schedule-trigger",
+      "name": "Daily 08:30 Job Radar Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -40,
-        80
+        -80,
+        160
       ]
     },
     {
@@ -42,54 +118,70 @@
         "assignments": {
           "assignments": [
             {
-              "id": "j1",
-              "name": "keyword",
-              "value": "python",
+              "id": "p-kw",
+              "name": "primaryKeyword",
+              "value": "typescript",
               "type": "string"
             },
             {
-              "id": "j2",
-              "name": "location",
-              "value": "",
+              "id": "p-skills",
+              "name": "candidateSkills",
+              "value": "typescript, node.js, react, next.js, python, ai, llm, api, postgres",
               "type": "string"
             },
             {
-              "id": "j3",
-              "name": "maxItems",
+              "id": "p-sal",
+              "name": "minAnnualSalaryUsd",
+              "value": 80000,
+              "type": "number"
+            },
+            {
+              "id": "p-ww",
+              "name": "preferWorldwide",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "p-max",
+              "name": "maxJobsPerRun",
               "value": 25,
               "type": "number"
+            },
+            {
+              "id": "p-mail",
+              "name": "candidateEmail",
+              "value": "you@example.com",
+              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "set-config-3",
-      "name": "Configure Job Search",
+      "id": "rj-config-profile",
+      "name": "Configure Candidate Profile & Filters",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        180,
-        80
+        200,
+        60
       ]
     },
     {
       "parameters": {
         "method": "GET",
         "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/remote-jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
             {
               "name": "keyword",
-              "value": "={{ $json.keyword }}"
-            },
-            {
-              "name": "location",
-              "value": "={{ $json.location }}"
+              "value": "={{ $json.primaryKeyword }}"
             },
             {
               "name": "maxItems",
-              "value": "={{ $json.maxItems }}"
+              "value": "={{ $json.maxJobsPerRun }}"
             }
           ]
         },
@@ -99,10 +191,6 @@
             {
               "name": "x-rapidapi-host",
               "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
-            },
-            {
-              "name": "x-rapidapi-key",
-              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
             }
           ]
         },
@@ -110,97 +198,651 @@
           "timeout": 30000
         }
       },
-      "id": "http-jobs-3",
-      "name": "Fetch 4-Board Remote Jobs",
+      "id": "rj-fetch-jobs",
+      "name": "Fetch 4-Board Remote Jobs (RapidAPI)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
       "position": [
-        420,
-        80
+        620,
+        60
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rapidapi-header-cred",
+          "name": "RapidAPI Key (x-rapidapi-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "je-src",
+              "name": "errorSource",
+              "value": "remote-jobs-api",
+              "type": "string"
+            },
+            {
+              "id": "je-msg",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message || $json.message || 'Job feed request error' }}",
+              "type": "string"
+            },
+            {
+              "id": "je-ts",
+              "name": "loggedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rj-format-error",
+      "name": "Format Job Feed Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        300
       ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Job_Feed_Errors",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "errorSource"
+          ]
+        },
+        "options": {}
+      },
+      "id": "rj-log-errors",
+      "name": "Log Job Feed Errors to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "fieldToSplitOut": "data",
         "options": {}
       },
-      "id": "split-jobs-3",
-      "name": "Split Job Listings",
+      "id": "rj-split-jobs",
+      "name": "Split Aggregated Job Listings",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        660,
-        80
+        900,
+        60
       ]
     },
     {
       "parameters": {
-        "operation": "append",
+        "compare": "selectedFields",
+        "fieldsToCompare": "url",
+        "options": {}
+      },
+      "id": "rj-dedupe-jobs",
+      "name": "Deduplicate Cross-Board Job URLs",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-scope",
+              "leftValue": "={{ !$('Configure Candidate Profile & Filters').first().json.preferWorldwide || $json.remoteScope === 'worldwide' || /worldwide|anywhere|global/i.test($json.location || '') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "rj-filter-scope",
+      "name": "Filter Qualifying Remote Scope",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1580,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Remote_Jobs",
+          "value": "Regional_Backlog",
           "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
-          "value": {}
+          "value": {},
+          "matchingColumns": [
+            "url"
+          ]
         },
         "options": {}
       },
-      "id": "sheets-jobs-3",
-      "name": "Log Jobs to Tracker Sheet",
+      "id": "rj-regional-sheet",
+      "name": "Archive Regional-Only Roles",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        900,
-        80
+        1820,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure Candidate Profile & Filters').first().json;\nconst skills = String(cfg.candidateSkills || '')\n  .toLowerCase()\n  .split(',')\n  .map((s) => s.trim())\n  .filter(Boolean);\nconst minSal = Number(cfg.minAnnualSalaryUsd || 80000);\n\nreturn $input.all().map((item) => {\n  const j = item.json;\n  const hay = `${j.title || ''} ${j.company || ''} ${(j.tags || []).join(' ')}`.toLowerCase();\n  const matchedSkills = skills.filter((sk) => hay.includes(sk));\n\n  let matchScore = 50 + Math.min(30, matchedSkills.length * 10);\n  if (j.remoteScope === 'worldwide') matchScore += 10;\n  if (j.visaSponsorship === 'yes') matchScore += 5;\n  if (j.salaryMax && Number(j.salaryMax) >= minSal) matchScore += 10;\n  if (j.salaryMax && Number(j.salaryMax) < minSal) matchScore -= 15;\n  matchScore = Math.max(20, Math.min(99, matchScore));\n\n  const salaryDisplay = j.salaryMin\n    ? `${j.salaryCurrency || 'USD'} ${j.salaryMin} - ${j.salaryMax || j.salaryMin}`\n    : j.salaryRaw || 'Unlisted';\n\n  return {\n    json: {\n      jobKey: `${j.source || 'board'}:${j.sourceJobId || j.url}`,\n      source: j.source || '',\n      title: j.title || '',\n      company: j.company || '',\n      location: j.location || 'Remote',\n      remoteScope: j.remoteScope || 'regional',\n      visaSponsorship: j.visaSponsorship || 'unknown',\n      salaryDisplay,\n      matchedSkills: matchedSkills.join(', ') || cfg.primaryKeyword,\n      matchScore,\n      applyUrl: j.url || '',\n      publishedAt: j.publishedAt || new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "rj-score-match",
+      "name": "Compute Skill & Salary Match Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        60
       ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Role: {{ $json.title }} at {{ $json.company }} ({{ $json.location }} · Salary: {{ $json.salaryDisplay }})\nCandidate Matched Skills: {{ $json.matchedSkills }}\nMatch Score: {{ $json.matchScore }}/100\n\nWrite a sharp 2-sentence application opener highlighting how a software engineer skilled in {{ $json.matchedSkills }} can contribute immediately to {{ $json.company }}. Max 45 words, zero clichés.",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "system",
+              "message": "You are a concise technical career advisor writing high-converting engineering application hooks."
+            }
+          ]
+        }
+      },
+      "id": "rj-ai-pitch",
+      "name": "Generate AI Tailored Application Pitch",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2080,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "rj-openai-coach",
+      "name": "OpenAI GPT-4o-Mini Career Coach",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        280
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m-key",
+              "name": "jobKey",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.jobKey }}",
+              "type": "string"
+            },
+            {
+              "id": "m-score",
+              "name": "matchScore",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.matchScore }}",
+              "type": "number"
+            },
+            {
+              "id": "m-title",
+              "name": "title",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "m-comp",
+              "name": "company",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "m-loc",
+              "name": "location",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "m-scope",
+              "name": "remoteScope",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.remoteScope }}",
+              "type": "string"
+            },
+            {
+              "id": "m-sal",
+              "name": "salaryDisplay",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.salaryDisplay }}",
+              "type": "string"
+            },
+            {
+              "id": "m-sk",
+              "name": "matchedSkills",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.matchedSkills }}",
+              "type": "string"
+            },
+            {
+              "id": "m-url",
+              "name": "applyUrl",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.applyUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "m-pitch",
+              "name": "aiApplicationPitch",
+              "value": "={{ ($json.text || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "m-pub",
+              "name": "publishedAt",
+              "value": "={{ $('Compute Skill & Salary Match Score').item.json.publishedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "rj-assemble-job",
+      "name": "Assemble Matched Job Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2360,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Job_Tracker",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "jobKey"
+          ]
+        },
+        "options": {}
+      },
+      "id": "rj-upsert-tracker",
+      "name": "Upsert Jobs to Master Tracker Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2680,
+        60
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-top-match",
+              "leftValue": "={{ Number($json.matchScore) }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "rj-route-top",
+      "name": "Route Top Job Matches (Score >= 75)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2940,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all().map((i) => i.json);\nconst lines = jobs.map((j, idx) =>\n  `*${idx + 1}. ${j.title}* @ *${j.company}* (Match *${j.matchScore}/100* · ${j.salaryDisplay} · ${j.location})\\n• *Skills:* ${j.matchedSkills}\\n• *Pitch:* _\"${j.aiApplicationPitch}\"_\\n• *Apply:* ${j.applyUrl}`\n);\n\nreturn [\n  {\n    json: {\n      topCount: jobs.length,\n      recipientEmail: $('Configure Candidate Profile & Filters').first().json.candidateEmail || 'you@example.com',\n      slackDigest: `🌍 *Daily 4-Board Remote Tech Jobs Digest (${jobs.length} Top Matches)*\\n\\n${lines.join('\\n\\n')}`,\n      emailSubject: `[Remote Job Radar] ${jobs.length} High-Match Remote Roles Today`,\n      emailHtml: `<h2>${jobs.length} High-Match Remote Tech Roles</h2><ul>` + jobs.map((j) => `<li><strong><a href=\"${j.applyUrl}\">${j.title} @ ${j.company}</a></strong> (${j.matchScore}/100 · ${j.salaryDisplay} · ${j.location})<br/><em>Pitch:</em> ${j.aiApplicationPitch}</li>`).join('') + `</ul>`\n    }\n  }\n];"
+      },
+      "id": "rj-compile-digest",
+      "name": "Compile Daily Top-Matches Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackDigest }}",
+        "otherOptions": {}
+      },
+      "id": "rj-slack-digest",
+      "name": "Send Daily Job Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3460,
+        -40
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-cred",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipientEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {}
+      },
+      "id": "rj-email-digest",
+      "name": "Email Daily HTML Job Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3460,
+        180
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-cred",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "connections": {
-    "Daily Morning Trigger": {
+    "Run Manual 1-Click Job Search": {
       "main": [
         [
           {
-            "node": "Configure Job Search",
+            "node": "Configure Candidate Profile & Filters",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Configure Job Search": {
+    "Daily 08:30 Job Radar Schedule": {
       "main": [
         [
           {
-            "node": "Fetch 4-Board Remote Jobs",
+            "node": "Configure Candidate Profile & Filters",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch 4-Board Remote Jobs": {
+    "Configure Candidate Profile & Filters": {
       "main": [
         [
           {
-            "node": "Split Job Listings",
+            "node": "Fetch 4-Board Remote Jobs (RapidAPI)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split Job Listings": {
+    "Fetch 4-Board Remote Jobs (RapidAPI)": {
       "main": [
         [
           {
-            "node": "Log Jobs to Tracker Sheet",
+            "node": "Split Aggregated Job Listings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Job Feed Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Job Feed Error": {
+      "main": [
+        [
+          {
+            "node": "Log Job Feed Errors to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Aggregated Job Listings": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Cross-Board Job URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Cross-Board Job URLs": {
+      "main": [
+        [
+          {
+            "node": "Filter Qualifying Remote Scope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Qualifying Remote Scope": {
+      "main": [
+        [
+          {
+            "node": "Compute Skill & Salary Match Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Regional-Only Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Skill & Salary Match Score": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Tailored Application Pitch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-Mini Career Coach": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate AI Tailored Application Pitch",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Tailored Application Pitch": {
+      "main": [
+        [
+          {
+            "node": "Assemble Matched Job Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Matched Job Record": {
+      "main": [
+        [
+          {
+            "node": "Upsert Jobs to Master Tracker Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Jobs to Master Tracker Sheet": {
+      "main": [
+        [
+          {
+            "node": "Route Top Job Matches (Score >= 75)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Top Job Matches (Score >= 75)": {
+      "main": [
+        [
+          {
+            "node": "Compile Daily Top-Matches Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Daily Top-Matches Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Job Digest to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Daily HTML Job Digest",
             "type": "main",
             "index": 0
           }
