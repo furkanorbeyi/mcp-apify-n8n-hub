@@ -1,31 +1,119 @@
 {
-  "name": "Y Combinator Hiring Startups Lead Finder + B2B Tech Stack Enricher",
+  "name": "AI-Powered Y Combinator Hiring Startups SDR Pipeline (Tech-Stack Enrichment, ICP Scoring & CRM Routing)",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow automatically builds a fresh B2B outbound lead list of **actively hiring Y Combinator startups** filtered by industry and batch, then enriches each company's domain with contact emails, social links, and detected tech stack (Next.js, Stripe, HubSpot, Intercom, Cloudflare, etc.) — without headless browser RAM spikes.\n\nIdeal for B2B marketing agencies, SaaS outbound (SDR) teams, and technical recruiters looking for high-intent funded startups.\n\n### Setup\n1. Open **Configure YC Filters** and set your desired `industry` (e.g. `B2B`, `AI`, `Fintech`), `batch` (optional, e.g. `W24`), and `maxItems`.\n2. Add your RapidAPI key in the `x-rapidapi-key` header of **Fetch Hiring YC Startups** (free tier available at `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n3. Connect your Google Sheets credential in **Save Enriched Leads to Sheet** and select your target spreadsheet.\n\n### Customization\n- Switch **Manual Trigger** to a weekly **Schedule Trigger** every Monday at 09:00.\n- Send qualified leads directly into HubSpot, Pipedrive, or Slack instead of Google Sheets.",
-        "height": 440,
-        "width": 480,
+        "content": "## 🚀 Y Combinator Hiring Startups AI SDR & Tech-Stack Pipeline\n\n### How it works\nThis two-stage B2B outbound pipeline discovers **actively hiring Y Combinator startups** matching your Ideal Customer Profile (ICP), chains a second zero-browser deep scan on each company's live domain to detect **18+ technology stack signals** (Next.js, Stripe, HubSpot, Intercom, Cloudflare, etc.) and public contact channels, computes an **ICP Fit Score (0–100)**, drafts a **2-sentence personalized AI icebreaker** with OpenAI, upserts records idempotently into **Google Sheets**, and routes hot accounts (`ICP >= 75`) to **Slack** and **Gmail**.\n\n1. **Stage 1 — YC Hiring Discovery & Hygiene:** Pulls actively hiring YC companies filtered by industry, keyword, and minimum team size, filters out missing domains, and deduplicates websites.\n2. **Stage 2 — Live Tech-Stack & Contact Enrichment:** Crawls each startup's homepage, `/about`, and `/contact` via lightweight HTTP/JSON (zero headless browser RAM spikes) with isolated error routing.\n3. **Stage 3 — ICP Scoring & OpenAI SDR Analyst:** Combines YC metadata (`oneLiner`, `batch`, `teamSize`) with detected `techStack` to calculate an objective `0–100` ICP score and generates a context-aware outreach hook.\n4. **Stage 4 — Multi-Tier CRM Routing:** Upserts all enriched startups into `YC_Master_CRM` (`appendOrUpdate` on `website`), sends `ICP >= 75` accounts to Slack + Gmail digest, and logs mid-tier accounts into `Nurture_Backlog`.\n\n### Setup\n1. **RapidAPI Header Auth:** Create a Generic **Header Auth** credential with Header Name `x-rapidapi-key` and your key from `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`.\n2. **OpenAI Credential:** Connect your `OpenAI account` in **OpenAI GPT-4o-Mini SDR**.\n3. **Google Sheets:** Create a spreadsheet with tabs `YC_Master_CRM`, `Nurture_Backlog`, and `SDR_Error_Log`, then connect your Google Sheets account.\n4. **Slack & Gmail:** Select your SDR Slack channel and recipient email.",
+        "height": 780,
+        "width": 560,
         "color": 4
       },
-      "id": "sticky-overview-2",
-      "name": "Overview & Setup Guide",
+      "id": "yc-sticky-overview",
+      "name": "Overview & Setup Instructions",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -620,
-        -140
+        -740,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 1: Triggers & ICP Discovery Filters\nRuns every Monday at 08:30 or via 1-Click Manual Test. Define target YC industry, keyword, team size, and hot-deal threshold in one config node.",
+        "height": 540,
+        "width": 660,
+        "color": 6
+      },
+      "id": "yc-sticky-zone1",
+      "name": "Zone 1: Triggers & ICP Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 2: Chained 2-Endpoint Enrichment & Error Isolation\n1) Fetches hiring YC companies (`/api/yc-startups`), validates & deduplicates domains.\n2) Enriches each live website (`/api/b2b-enrich`) for tech stack & contacts with full error-branch isolation.",
+        "height": 720,
+        "width": 1240,
+        "color": 3
+      },
+      "id": "yc-sticky-zone2",
+      "name": "Zone 2: Dual API Enrichment & Hygiene",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 3: ICP Fit Scoring & OpenAI Icebreaker Generator\nMerges YC batch/team metadata with live detected tech stack, calculates a 0–100 ICP Fit Score, and writes a 2-sentence non-generic founder icebreaker.",
+        "height": 720,
+        "width": 840,
+        "color": 5
+      },
+      "id": "yc-sticky-zone3",
+      "name": "Zone 3: ICP Scoring & OpenAI SDR",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 4: Idempotent CRM Upsert & Multi-Tier Deal Routing\nUpserts master CRM by `website`, routes Hot Deals (`ICP >= 75`) to Slack + Email digest, and archives mid-tier leads to `Nurture_Backlog`.",
+        "height": 720,
+        "width": 1060,
+        "color": 2
+      },
+      "id": "yc-sticky-zone4",
+      "name": "Zone 4: CRM Upsert & SDR Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        -240
       ]
     },
     {
       "parameters": {},
-      "id": "trigger-manual-2",
-      "name": "Manual Trigger",
+      "id": "yc-manual-trigger",
+      "name": "Run Manual 1-Click SDR Test",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -40,
-        80
+        -80,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "yc-schedule-trigger",
+      "name": "Weekly Monday 08:30 SDR Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        160
       ]
     },
     {
@@ -33,40 +121,60 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c1",
-              "name": "industry",
+              "id": "yc-ind",
+              "name": "targetIndustry",
               "value": "B2B",
               "type": "string"
             },
             {
-              "id": "c2",
-              "name": "keyword",
+              "id": "yc-kw",
+              "name": "targetKeyword",
               "value": "AI",
               "type": "string"
             },
             {
-              "id": "c3",
-              "name": "maxItems",
-              "value": 20,
+              "id": "yc-team",
+              "name": "minTeamSize",
+              "value": 3,
               "type": "number"
+            },
+            {
+              "id": "yc-max",
+              "name": "maxStartups",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "yc-hot",
+              "name": "hotIcpThreshold",
+              "value": 75,
+              "type": "number"
+            },
+            {
+              "id": "yc-mail",
+              "name": "sdrAlertEmail",
+              "value": "sdr@yourcompany.com",
+              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "set-config-2",
-      "name": "Configure YC Filters",
+      "id": "yc-config-icp",
+      "name": "Configure ICP Criteria & Thresholds",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        180,
-        80
+        200,
+        60
       ]
     },
     {
       "parameters": {
         "method": "GET",
         "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/yc-startups",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -76,19 +184,19 @@
             },
             {
               "name": "industry",
-              "value": "={{ $json.industry }}"
+              "value": "={{ $json.targetIndustry }}"
             },
             {
               "name": "keyword",
-              "value": "={{ $json.keyword }}"
+              "value": "={{ $json.targetKeyword }}"
             },
             {
-              "name": "enrichContacts",
-              "value": "true"
+              "name": "minTeamSize",
+              "value": "={{ $json.minTeamSize }}"
             },
             {
               "name": "maxItems",
-              "value": "={{ $json.maxItems }}"
+              "value": "={{ $json.maxStartups }}"
             }
           ]
         },
@@ -98,10 +206,6 @@
             {
               "name": "x-rapidapi-host",
               "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
-            },
-            {
-              "name": "x-rapidapi-key",
-              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
             }
           ]
         },
@@ -109,173 +213,674 @@
           "timeout": 30000
         }
       },
-      "id": "http-yc-2",
-      "name": "Fetch Hiring YC Startups",
+      "id": "yc-fetch-startups",
+      "name": "Fetch Hiring YC Startups (RapidAPI)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
       "position": [
-        420,
-        80
-      ]
+        620,
+        60
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rapidapi-header-cred",
+          "name": "RapidAPI Key (x-rapidapi-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SDR_Error_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "errorSource"
+          ]
+        },
+        "options": {}
+      },
+      "id": "yc-log-errors",
+      "name": "Log SDR Pipeline Errors",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
         "fieldToSplitOut": "data",
         "options": {}
       },
-      "id": "split-yc-2",
-      "name": "Split Startup Leads",
+      "id": "yc-split-startups",
+      "name": "Split YC Startup Records",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        660,
-        80
+        880,
+        60
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-web",
+              "leftValue": "={{ String($json.website || '').trim() }}",
+              "rightValue": "http",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "yc-filter-websites",
+      "name": "Filter Startups With Active Websites",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "website",
+        "options": {}
+      },
+      "id": "yc-dedupe-websites",
+      "name": "Deduplicate Startup Websites",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/b2b-enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "urls",
+              "value": "={{ $json.website }}"
+            },
+            {
+              "name": "crawlSubpages",
+              "value": "true"
+            },
+            {
+              "name": "maxItems",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000
+        }
+      },
+      "id": "yc-enrich-tech",
+      "name": "Enrich Live Tech Stack & Contacts (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        1600,
+        60
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rapidapi-header-cred",
+          "name": "RapidAPI Key (x-rapidapi-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ycItems = $('Deduplicate Startup Websites').all();\nconst enrichItems = $input.all();\n\nreturn enrichItems.map((item, idx) => {\n  const yc = ycItems[idx]?.json || {};\n  const enr = (Array.isArray(item.json?.data) ? item.json.data[0] : item.json) || {};\n\n  const tech = Array.isArray(enr.techStack) ? enr.techStack : [];\n  const emails = Array.isArray(enr.emails) ? enr.emails : [];\n  const teamSize = Number(yc.teamSize || 0);\n\n  let icpScore = 45;\n  if (yc.isHiring) icpScore += 15;\n  if (teamSize >= 5 && teamSize <= 150) icpScore += 15;\n  if (tech.length >= 2) icpScore += 12;\n  if (emails.length > 0 || enr.socials?.linkedin) icpScore += 13;\n  icpScore = Math.min(99, icpScore);\n\n  return {\n    json: {\n      companyName: yc.name || enr.title || 'Unknown Startup',\n      website: yc.website || enr.domain || '',\n      ycBatch: yc.batch || '',\n      industry: yc.industry || '',\n      teamSize,\n      oneLiner: yc.oneLiner || enr.description || '',\n      techStack: tech.join(', ') || 'Custom Stack',\n      emails: emails.join(', '),\n      linkedinUrl: enr.socials?.linkedin || '',\n      twitterUrl: enr.socials?.twitter || '',\n      ycProfileUrl: yc.ycUrl || '',\n      icpScore,\n      enrichedAt: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "yc-score-icp",
+      "name": "Compute ICP Fit Score & Merge Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Company: {{ $json.companyName }} (YC {{ $json.ycBatch }}, Team: {{ $json.teamSize }})\nWhat they build: {{ $json.oneLiner }}\nDetected Tech Stack: {{ $json.techStack }}\nICP Fit Score: {{ $json.icpScore }}/100\n\nWrite a natural, specific 2-sentence B2B founder outreach icebreaker referencing what they build and their active hiring/tech stack. No clichés, no placeholders, max 45 words.",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "system",
+              "message": "You are an elite technical B2B SDR writing concise, high-signal, peer-to-peer founder openers."
+            }
+          ]
+        }
+      },
+      "id": "yc-ai-icebreaker",
+      "name": "Generate AI Personalized SDR Icebreaker",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2140,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "yc-openai-sdr",
+      "name": "OpenAI GPT-4o-Mini SDR",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2140,
+        280
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI account"
+        }
+      }
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "y1",
-              "name": "company",
-              "value": "={{ $json.name }}",
-              "type": "string"
-            },
-            {
-              "id": "y2",
+              "id": "d-web",
               "name": "website",
-              "value": "={{ $json.website }}",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.website }}",
               "type": "string"
             },
             {
-              "id": "y3",
-              "name": "batch",
-              "value": "={{ $json.batch }}",
+              "id": "d-name",
+              "name": "companyName",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.companyName }}",
               "type": "string"
             },
             {
-              "id": "y4",
-              "name": "teamSize",
-              "value": "={{ $json.teamSize }}",
+              "id": "d-batch",
+              "name": "ycBatch",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.ycBatch }}",
+              "type": "string"
+            },
+            {
+              "id": "d-score",
+              "name": "icpScore",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.icpScore }}",
               "type": "number"
             },
             {
-              "id": "y5",
+              "id": "d-team",
+              "name": "teamSize",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.teamSize }}",
+              "type": "number"
+            },
+            {
+              "id": "d-one",
               "name": "oneLiner",
-              "value": "={{ $json.oneLiner }}",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.oneLiner }}",
               "type": "string"
             },
             {
-              "id": "y6",
+              "id": "d-tech",
+              "name": "techStack",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.techStack }}",
+              "type": "string"
+            },
+            {
+              "id": "d-mail",
               "name": "emails",
-              "value": "={{ ($json.contactEmails || []).join(\", \") }}",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.emails }}",
               "type": "string"
             },
             {
-              "id": "y7",
-              "name": "linkedin",
-              "value": "={{ $json.linkedinUrl || \"\" }}",
+              "id": "d-li",
+              "name": "linkedinUrl",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.linkedinUrl }}",
               "type": "string"
             },
             {
-              "id": "y8",
-              "name": "location",
-              "value": "={{ $json.location || \"\" }}",
+              "id": "d-ice",
+              "name": "aiIcebreaker",
+              "value": "={{ ($json.text || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d-ts",
+              "name": "enrichedAt",
+              "value": "={{ $('Compute ICP Fit Score & Merge Signals').item.json.enrichedAt }}",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "format-yc-2",
-      "name": "Format Lead Row",
+      "id": "yc-assemble-deal",
+      "name": "Assemble Enriched Deal Record",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        900,
-        80
+        2440,
+        60
       ]
     },
     {
       "parameters": {
-        "operation": "append",
+        "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "YC_Leads",
+          "value": "YC_Master_CRM",
           "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
-          "value": {}
+          "value": {},
+          "matchingColumns": [
+            "website"
+          ]
         },
         "options": {}
       },
-      "id": "sheets-yc-2",
-      "name": "Save Enriched Leads to Sheet",
+      "id": "yc-upsert-crm",
+      "name": "Upsert YC Startups to Master CRM Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1140,
-        80
+        2760,
+        60
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-hot-icp",
+              "leftValue": "={{ Number($json.icpScore) }}",
+              "rightValue": "={{ Number($('Configure ICP Criteria & Thresholds').first().json.hotIcpThreshold || 75) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "yc-route-hot",
+      "name": "Route Hot ICP Deals (Score >= Threshold)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3020,
+        60
       ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Nurture_Backlog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "website"
+          ]
+        },
+        "options": {}
+      },
+      "id": "yc-nurture-sheet",
+      "name": "Archive Mid-Tier Leads to Nurture Backlog",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3280,
+        280
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const deals = $input.all().map((i) => i.json);\nconst slackBlocks = deals.map((d, idx) =>\n  `*${idx + 1}. ${d.companyName}* (YC ${d.ycBatch} · ICP *${d.icpScore}/100* · Team: ${d.teamSize})\\n• *Site:* ${d.website} | *Stack:* ${d.techStack}\\n• *Contacts:* ${d.emails || d.linkedinUrl || 'See CRM'}\\n• *AI Opener:* _\"${d.aiIcebreaker}\"_`\n);\n\nreturn [\n  {\n    json: {\n      hotDealsCount: deals.length,\n      recipientEmail: $('Configure ICP Criteria & Thresholds').first().json.sdrAlertEmail || 'sdr@yourcompany.com',\n      slackText: `🔥 *Weekly Hiring YC Startups SDR Digest (${deals.length} Hot ICP Accounts)*\\n\\n${slackBlocks.join('\\n\\n')}`,\n      emailSubject: `[YC SDR Pipeline] ${deals.length} High-Scoring Hiring Startups Ready for Outreach`,\n      emailHtml: `<h2>${deals.length} High-Scoring Hiring YC Startups</h2><ul>` + deals.map((d) => `<li><strong>${d.companyName} (${d.ycBatch} — ICP ${d.icpScore}/100)</strong>: ${d.oneLiner}<br/><em>Stack:</em> ${d.techStack} | <em>Contacts:</em> ${d.emails}<br/><em>Icebreaker:</em> ${d.aiIcebreaker}</li>`).join('') + `</ul>`\n    }\n  }\n];"
+      },
+      "id": "yc-compile-digest",
+      "name": "Compile Hot Deals SDR Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}",
+        "otherOptions": {}
+      },
+      "id": "yc-slack-sdr",
+      "name": "Send Hot Deals to Slack SDR Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3540,
+        -60
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-cred",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipientEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {}
+      },
+      "id": "yc-email-sdr",
+      "name": "Email Hot Deals Summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3540,
+        140
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-cred",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Run Manual 1-Click SDR Test": {
       "main": [
         [
           {
-            "node": "Configure YC Filters",
+            "node": "Configure ICP Criteria & Thresholds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Configure YC Filters": {
+    "Weekly Monday 08:30 SDR Schedule": {
       "main": [
         [
           {
-            "node": "Fetch Hiring YC Startups",
+            "node": "Configure ICP Criteria & Thresholds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Hiring YC Startups": {
+    "Configure ICP Criteria & Thresholds": {
       "main": [
         [
           {
-            "node": "Split Startup Leads",
+            "node": "Fetch Hiring YC Startups (RapidAPI)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split Startup Leads": {
+    "Fetch Hiring YC Startups (RapidAPI)": {
       "main": [
         [
           {
-            "node": "Format Lead Row",
+            "node": "Split YC Startup Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log SDR Pipeline Errors",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Lead Row": {
+    "Split YC Startup Records": {
       "main": [
         [
           {
-            "node": "Save Enriched Leads to Sheet",
+            "node": "Filter Startups With Active Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Startups With Active Websites": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Startup Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Startup Websites": {
+      "main": [
+        [
+          {
+            "node": "Enrich Live Tech Stack & Contacts (RapidAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Live Tech Stack & Contacts (RapidAPI)": {
+      "main": [
+        [
+          {
+            "node": "Compute ICP Fit Score & Merge Signals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log SDR Pipeline Errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute ICP Fit Score & Merge Signals": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Personalized SDR Icebreaker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-Mini SDR": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate AI Personalized SDR Icebreaker",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Personalized SDR Icebreaker": {
+      "main": [
+        [
+          {
+            "node": "Assemble Enriched Deal Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Enriched Deal Record": {
+      "main": [
+        [
+          {
+            "node": "Upsert YC Startups to Master CRM Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert YC Startups to Master CRM Sheet": {
+      "main": [
+        [
+          {
+            "node": "Route Hot ICP Deals (Score >= Threshold)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Hot ICP Deals (Score >= Threshold)": {
+      "main": [
+        [
+          {
+            "node": "Compile Hot Deals SDR Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Mid-Tier Leads to Nurture Backlog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Hot Deals SDR Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Hot Deals to Slack SDR Channel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Hot Deals Summary",
             "type": "main",
             "index": 0
           }
