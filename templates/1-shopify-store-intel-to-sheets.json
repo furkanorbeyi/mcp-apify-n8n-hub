@@ -1,0 +1,288 @@
+{
+  "name": "Shopify Store Intelligence, Installed Apps & Contact Enricher to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow takes a list of Shopify store domains, enriches each store via a lightweight zero-browser HTTP/JSON API (no Playwright or Puppeteer RAM overhead), and appends structured agency-ready intelligence directly into Google Sheets.\n\nFor every store, you receive:\n- Verified `isShopify` flag, store title, and catalog sample size\n- Pricing economics: `avgPrice`, `minPrice`, `maxPrice`\n- Installed apps & pixels (Klaviyo, Judge.me, Loox, ReCharge, Meta Pixel, TikTok Pixel, GA4, Clarity, and more)\n- Public contact emails and social media profiles (Instagram, TikTok, Facebook, X, YouTube)\n\n### Setup\n1. Open **Configure Target Stores** and replace the sample store URLs with your target Shopify domains (comma-separated).\n2. In **Fetch Shopify Store Intelligence**, add your RapidAPI key in the `x-rapidapi-key` header (free tier includes 50 requests/month at `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n3. Connect your Google Sheets OAuth2 credential in **Append Store Intel to Sheet** and select your target spreadsheet & sheet tab.\n\n### Customization\n- Replace **Manual Trigger** with a **Schedule Trigger** to monitor competitor stores weekly.\n- Add an **IF** node before Google Sheets to filter only stores using specific apps (e.g. `detectedApps` contains `Klaviyo`).",
+        "height": 460,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-1",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1–2: Input & Enrichment\nConfigure domains in one place, then call the zero-browser Shopify Intelligence endpoint.",
+        "height": 120,
+        "width": 440,
+        "color": 6
+      },
+      "id": "sticky-section-1",
+      "name": "Section: Input & API Call",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "store-urls",
+              "name": "storeUrls",
+              "value": "https://www.allbirds.com,https://www.gymshark.com",
+              "type": "string"
+            },
+            {
+              "id": "max-items",
+              "name": "maxItems",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-1",
+      "name": "Configure Target Stores",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/shopify-intel",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "urls",
+              "value": "={{ $json.storeUrls }}"
+            },
+            {
+              "name": "maxItems",
+              "value": "={{ $json.maxItems }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-fetch-1",
+      "name": "Fetch Shopify Store Intelligence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "split-items-1",
+      "name": "Split Store Records",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "storeTitle",
+              "value": "={{ $json.storeTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "catalogSampleCount",
+              "value": "={{ $json.catalogSampleCount }}",
+              "type": "number"
+            },
+            {
+              "id": "f4",
+              "name": "avgPrice",
+              "value": "={{ $json.avgPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "f5",
+              "name": "detectedApps",
+              "value": "={{ ($json.detectedApps || []).join(\", \") }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "emails",
+              "value": "={{ ($json.emails || []).join(\", \") }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "instagram",
+              "value": "={{ $json.socials?.instagram || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f8",
+              "name": "tiktok",
+              "value": "={{ $json.socials?.tiktok || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-row-1",
+      "name": "Format Spreadsheet Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-append-1",
+      "name": "Append Store Intel to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Target Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Target Stores": {
+      "main": [
+        [
+          {
+            "node": "Fetch Shopify Store Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Shopify Store Intelligence": {
+      "main": [
+        [
+          {
+            "node": "Split Store Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Store Records": {
+      "main": [
+        [
+          {
+            "node": "Format Spreadsheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Spreadsheet Row": {
+      "main": [
+        [
+          {
+            "node": "Append Store Intel to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
