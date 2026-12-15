@@ -1,0 +1,215 @@
+{
+  "name": "4-Board Deduplicated Remote Tech Jobs Tracker (Salary & Visa Flags)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow pulls live remote software & AI roles from **4 major boards simultaneously** (RemoteOK, Remotive, Arbeitnow, WeWorkRemotely), deduplicates reposts using stable `sourceJobId`, parses salary ranges (`salaryMin`, `salaryMax`, `salaryCurrency`), and adds normalized `visaSponsorship` and `remoteScope` (`worldwide` vs `regional`) flags.\n\n### Setup\n1. Adjust the schedule in **Daily Morning Trigger** (default: every day at 09:00).\n2. Edit **Configure Job Search** with your target `keyword` (e.g. `python`, `react`, `ai`) and optional `location`.\n3. Add your RapidAPI key in **Fetch 4-Board Remote Jobs** (`rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n4. Connect Google Sheets in **Log Jobs to Tracker Sheet**.\n\n### Customization\n- Filter only `remoteScope === \"worldwide\"` or `visaSponsorship === \"yes\"` using an **IF** node.\n- Add a Telegram, Discord, or Slack node at the end for instant daily job alerts.",
+        "height": 410,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-3",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "trigger-sched-3",
+      "name": "Daily Morning Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -40,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "j1",
+              "name": "keyword",
+              "value": "python",
+              "type": "string"
+            },
+            {
+              "id": "j2",
+              "name": "location",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "j3",
+              "name": "maxItems",
+              "value": 25,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-3",
+      "name": "Configure Job Search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/remote-jobs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "keyword",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "location",
+              "value": "={{ $json.location }}"
+            },
+            {
+              "name": "maxItems",
+              "value": "={{ $json.maxItems }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-jobs-3",
+      "name": "Fetch 4-Board Remote Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "split-jobs-3",
+      "name": "Split Job Listings",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Remote_Jobs",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-jobs-3",
+      "name": "Log Jobs to Tracker Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Morning Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Job Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Job Search": {
+      "main": [
+        [
+          {
+            "node": "Fetch 4-Board Remote Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch 4-Board Remote Jobs": {
+      "main": [
+        [
+          {
+            "node": "Split Job Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Job Listings": {
+      "main": [
+        [
+          {
+            "node": "Log Jobs to Tracker Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
