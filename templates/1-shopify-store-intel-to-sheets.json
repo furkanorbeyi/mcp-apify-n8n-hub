@@ -1,47 +1,118 @@
 {
-  "name": "Shopify Store Intelligence, Installed Apps & Contact Enricher to Google Sheets",
+  "name": "Automated Shopify Competitor & Tech-Stack Audit Pipeline with AI Action Briefs, Sheets Upsert & Slack Alerts",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow takes a list of Shopify store domains, enriches each store via a lightweight zero-browser HTTP/JSON API (no Playwright or Puppeteer RAM overhead), and appends structured agency-ready intelligence directly into Google Sheets.\n\nFor every store, you receive:\n- Verified `isShopify` flag, store title, and catalog sample size\n- Pricing economics: `avgPrice`, `minPrice`, `maxPrice`\n- Installed apps & pixels (Klaviyo, Judge.me, Loox, ReCharge, Meta Pixel, TikTok Pixel, GA4, Clarity, and more)\n- Public contact emails and social media profiles (Instagram, TikTok, Facebook, X, YouTube)\n\n### Setup\n1. Open **Configure Target Stores** and replace the sample store URLs with your target Shopify domains (comma-separated).\n2. In **Fetch Shopify Store Intelligence**, add your RapidAPI key in the `x-rapidapi-key` header (free tier includes 50 requests/month at `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n3. Connect your Google Sheets OAuth2 credential in **Append Store Intel to Sheet** and select your target spreadsheet & sheet tab.\n\n### Customization\n- Replace **Manual Trigger** with a **Schedule Trigger** to monitor competitor stores weekly.\n- Add an **IF** node before Google Sheets to filter only stores using specific apps (e.g. `detectedApps` contains `Klaviyo`).",
-        "height": 460,
-        "width": 480,
+        "content": "## ⚡ Shopify Competitor & Tech-Stack AI Audit Pipeline\n\n### How it works\nThis end-to-end production workflow audits a watchlist of Shopify storefronts on a weekly schedule (or 1-click manual test), enriches their live installed app stack and catalog pricing via a zero-browser HTTP/JSON API, scores technology gaps & estimated monthly app spend, generates a 3-bullet **AI Executive Action Brief** with OpenAI, upserts clean deduplicated benchmarks into **Google Sheets**, and routes **Tier-A opportunities** to **Slack** and **Gmail**.\n\n1. **Input Hygiene & Deduplication:** Normalizes raw domains/URLs, strips protocol/path noise, and removes duplicate entries before calling external APIs.\n2. **Zero-Browser Enrichment + Error Guard:** Queries the Shopify Store Intelligence endpoint using native `Header Auth` credentials and routes unreachable domains to an isolated **Error_Log** sheet tab without halting execution.\n3. **Verification, Spend Estimation & AI Analyst:** Filters verified Shopify stores (`isShopify === true`), estimates monthly app-stack spend across 30+ SaaS tools, detects critical conversion gaps (missing Klaviyo/SMS, missing review widgets, missing ad pixels), assigns an Opportunity Tier (`Tier-A / Tier-B / Tier-C`), and synthesizes an executive summary with `gpt-4o-mini`.\n4. **Idempotent CRM Upsert & Multi-Channel Alerts:** Updates existing rows by `domain` (`appendOrUpdate`) so historical sheets never duplicate, then compiles a single rich digest for Tier-A stores via Slack and Gmail.\n\n### Setup\n1. **RapidAPI Header Auth Credential:** Create a Generic **Header Auth** credential named `RapidAPI Key` with Header Name `x-rapidapi-key` and your key from `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data` (free tier includes 50 calls/month).\n2. **OpenAI Credential:** Connect your `OpenAI account` in **OpenAI GPT-4o-Mini Analyst**.\n3. **Google Sheets:** Create a spreadsheet with 3 tabs: `Benchmarks` (columns: `domain, storeTitle, tier, healthScore, estMonthlyAppSpendUsd, appsCount, detectedApps, missingStackGaps, avgPrice, catalogSampleCount, emails, instagram, tiktok, aiActionBrief, auditedAt`), `Skipped_NonShopify`, and `Error_Log`, then select it in the Google Sheets nodes.\n4. **Slack & Gmail:** Connect your workspace channel in **Send Tier-A Slack Alert** and recipient address in **Email Executive HTML Digest**.",
+        "height": 780,
+        "width": 560,
         "color": 4
       },
-      "id": "sticky-overview-1",
-      "name": "Overview & Setup Guide",
+      "id": "sp-sticky-overview",
+      "name": "Overview & 4-Step Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -620,
-        -140
+        -740,
+        -240
       ]
     },
     {
       "parameters": {
-        "content": "### Step 1–2: Input & Enrichment\nConfigure domains in one place, then call the zero-browser Shopify Intelligence endpoint.",
-        "height": 120,
-        "width": 440,
+        "content": "### Zone 1: Dual Triggers & Domain Hygiene\nRun immediately via **1-Click Test** (uses built-in demo watchlist) or automatically every Monday at 09:00. Normalizes messy URLs and strips duplicates before API calls.",
+        "height": 540,
+        "width": 940,
         "color": 6
       },
-      "id": "sticky-section-1",
-      "name": "Section: Input & API Call",
+      "id": "sp-sticky-zone1",
+      "name": "Zone 1: Triggers & Input Hygiene",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        120,
-        -140
+        -140,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 2: Zero-Browser API Enrichment & Error Routing\nCalls RapidAPI using native `httpHeaderAuth` credentials. Any timeout or network error is safely isolated to `Error_Log` via the error branch.",
+        "height": 720,
+        "width": 620,
+        "color": 3
+      },
+      "id": "sp-sticky-zone2",
+      "name": "Zone 2: API Enrichment & Error Branch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 3: Shopify Verification, Stack Cost Engine & AI Analyst\nFilters verified Shopify stores, calculates estimated monthly SaaS spend + missing conversion tools, and generates a concise 3-bullet AI audit brief.",
+        "height": 720,
+        "width": 1060,
+        "color": 5
+      },
+      "id": "sp-sticky-zone3",
+      "name": "Zone 3: Scoring & OpenAI Brief",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Zone 4: Idempotent Sheets Upsert & Tier-A Executive Digest\nUpserts records by `domain` (zero duplicate rows on weekly re-runs) and aggregates high-value Tier-A alerts into one clean Slack + Email digest.",
+        "height": 720,
+        "width": 1040,
+        "color": 2
+      },
+      "id": "sp-sticky-zone4",
+      "name": "Zone 4: CRM Upsert & Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -240
       ]
     },
     {
       "parameters": {},
-      "id": "trigger-manual-1",
-      "name": "Manual Trigger",
+      "id": "sp-manual-trigger",
+      "name": "Run Manual 1-Click Test",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -40,
-        80
+        -80,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "sp-schedule-trigger",
+      "name": "Weekly Monday 09:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        160
       ]
     },
     {
@@ -49,44 +120,86 @@
         "assignments": {
           "assignments": [
             {
-              "id": "store-urls",
-              "name": "storeUrls",
-              "value": "https://www.allbirds.com,https://www.gymshark.com",
+              "id": "cfg-watchlist",
+              "name": "rawStoreWatchlist",
+              "value": "https://www.allbirds.com, https://www.gymshark.com, https://www.brooklinen.com, https://www.colourpop.com, https://www.chubbiesshorts.com",
               "type": "string"
             },
             {
-              "id": "max-items",
-              "name": "maxItems",
-              "value": 10,
+              "id": "cfg-max-items",
+              "name": "maxItemsPerBatch",
+              "value": 25,
               "type": "number"
+            },
+            {
+              "id": "cfg-alert-tier",
+              "name": "minTierAScore",
+              "value": 70,
+              "type": "number"
+            },
+            {
+              "id": "cfg-alert-email",
+              "name": "digestRecipientEmail",
+              "value": "ops@yourcompany.com",
+              "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "set-config-1",
-      "name": "Configure Target Stores",
+      "id": "sp-configure-watchlist",
+      "name": "Configure Watchlist & Thresholds",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        180,
-        80
+        160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.rawStoreWatchlist || '';\nconst minTierAScore = Number($input.first().json.minTierAScore || 70);\nconst digestRecipientEmail = $input.first().json.digestRecipientEmail || 'ops@yourcompany.com';\n\nconst tokens = raw\n  .split(/[\\n,;]+/)\n  .map((s) => s.trim().toLowerCase())\n  .filter(Boolean);\n\nconst items = [];\nfor (const t of tokens) {\n  const cleaned = t\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split('/')[0]\n    .split('?')[0]\n    .trim();\n  if (/^[a-z0-9][a-z0-9.-]+\\.[a-z]{2,}$/.test(cleaned)) {\n    items.push({\n      json: {\n        cleanDomain: cleaned,\n        normalizedUrl: `https://${cleaned}`,\n        minTierAScore,\n        digestRecipientEmail\n      }\n    });\n  }\n}\n\nreturn items;"
+      },
+      "id": "sp-normalize-urls",
+      "name": "Normalize & Validate Store URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "cleanDomain",
+        "options": {}
+      },
+      "id": "sp-dedupe-domains",
+      "name": "Deduplicate Store Domains",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        60
       ]
     },
     {
       "parameters": {
         "method": "GET",
         "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/shopify-intel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
             {
               "name": "urls",
-              "value": "={{ $json.storeUrls }}"
+              "value": "={{ $json.normalizedUrl }}"
             },
             {
               "name": "maxItems",
-              "value": "={{ $json.maxItems }}"
+              "value": "1"
             }
           ]
         },
@@ -98,8 +211,8 @@
               "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
             },
             {
-              "name": "x-rapidapi-key",
-              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
+              "name": "Accept",
+              "value": "application/json"
             }
           ]
         },
@@ -107,173 +220,671 @@
           "timeout": 30000
         }
       },
-      "id": "http-fetch-1",
-      "name": "Fetch Shopify Store Intelligence",
+      "id": "sp-fetch-intel",
+      "name": "Fetch Storefront Intelligence (RapidAPI)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
       "position": [
-        420,
-        80
-      ]
-    },
-    {
-      "parameters": {
-        "fieldToSplitOut": "data",
-        "options": {}
-      },
-      "id": "split-items-1",
-      "name": "Split Store Records",
-      "type": "n8n-nodes-base.splitOut",
-      "typeVersion": 1,
-      "position": [
-        660,
-        80
-      ]
+        920,
+        60
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rapidapi-header-cred",
+          "name": "RapidAPI Key (x-rapidapi-key)"
+        }
+      }
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "f1",
+              "id": "err-dom",
               "name": "domain",
-              "value": "={{ $json.domain }}",
+              "value": "={{ $json.cleanDomain || $json.normalizedUrl || 'unknown' }}",
               "type": "string"
             },
             {
-              "id": "f2",
-              "name": "storeTitle",
-              "value": "={{ $json.storeTitle }}",
+              "id": "err-msg",
+              "name": "errorMessage",
+              "value": "={{ $json.error?.message || $json.message || 'HTTP enrichment timeout or error' }}",
               "type": "string"
             },
             {
-              "id": "f3",
-              "name": "catalogSampleCount",
-              "value": "={{ $json.catalogSampleCount }}",
-              "type": "number"
-            },
-            {
-              "id": "f4",
-              "name": "avgPrice",
-              "value": "={{ $json.avgPrice }}",
-              "type": "number"
-            },
-            {
-              "id": "f5",
-              "name": "detectedApps",
-              "value": "={{ ($json.detectedApps || []).join(\", \") }}",
-              "type": "string"
-            },
-            {
-              "id": "f6",
-              "name": "emails",
-              "value": "={{ ($json.emails || []).join(\", \") }}",
-              "type": "string"
-            },
-            {
-              "id": "f7",
-              "name": "instagram",
-              "value": "={{ $json.socials?.instagram || \"\" }}",
-              "type": "string"
-            },
-            {
-              "id": "f8",
-              "name": "tiktok",
-              "value": "={{ $json.socials?.tiktok || \"\" }}",
+              "id": "err-ts",
+              "name": "loggedAt",
+              "value": "={{ $now.toISO() }}",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "format-row-1",
-      "name": "Format Spreadsheet Row",
+      "id": "sp-format-error",
+      "name": "Format Failed API Log",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        900,
-        80
+        1180,
+        300
       ]
     },
     {
       "parameters": {
-        "operation": "append",
+        "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "id"
         },
         "sheetName": {
           "__rl": true,
-          "value": "Sheet1",
+          "value": "Error_Log",
           "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
-          "value": {}
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
         },
         "options": {}
       },
-      "id": "sheets-append-1",
-      "name": "Append Store Intel to Sheet",
+      "id": "sp-log-errors-sheet",
+      "name": "Log API Errors to Error Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1140,
-        80
+        1420,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "sp-split-records",
+      "name": "Split Enriched Store Records",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        60
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-is-shopify",
+              "leftValue": "={{ Boolean($json.isShopify) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "sp-if-shopify",
+      "name": "Filter Verified Shopify Stores",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Skipped_NonShopify",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "sp-log-nonshopify",
+      "name": "Log Skipped Non-Shopify Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1780,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const APP_PRICING = {\n  'Klaviyo': 120,\n  'Omnisend': 65,\n  'Mailchimp': 55,\n  'Attentive': 280,\n  'Postscript': 160,\n  'Yotpo': 150,\n  'Okendo': 99,\n  'Loox': 35,\n  'Judge.me': 15,\n  'Stamped': 59,\n  'ReCharge': 199,\n  'Skio': 299,\n  'Gorgias': 140,\n  'Zendesk': 115,\n  'Intercom': 135,\n  'Tidio': 49,\n  'Triple Whale': 179,\n  'Hotjar': 59,\n  'PageFly': 49,\n  'Shogun': 99\n};\n\nreturn $input.all().map((item) => {\n  const d = item.json;\n  const apps = Array.isArray(d.detectedApps) ? d.detectedApps : [];\n  const joined = apps.join(' | ');\n\n  let estSpend = 0;\n  for (const app of apps) {\n    const matchKey = Object.keys(APP_PRICING).find((k) => app.toLowerCase().includes(k.toLowerCase()));\n    estSpend += matchKey ? APP_PRICING[matchKey] : 20;\n  }\n\n  const gaps = [];\n  if (!/klaviyo|omnisend|mailchimp|attentive|postscript/i.test(joined)) {\n    gaps.push('Missing Lifecycle Email/SMS Platform');\n  }\n  if (!/judge\\.me|loox|yotpo|okendo|stamped/i.test(joined)) {\n    gaps.push('Missing Product Review / UGC Widget');\n  }\n  if (!/meta pixel|facebook/i.test(joined)) {\n    gaps.push('Missing Meta Retargeting Pixel');\n  }\n  if (!/tiktok/i.test(joined)) {\n    gaps.push('Missing TikTok Attribution Pixel');\n  }\n\n  let opportunityScore = 50;\n  if (estSpend >= 150) opportunityScore += 20;\n  if ((d.catalogSampleCount || 0) >= 20) opportunityScore += 10;\n  opportunityScore += Math.min(20, gaps.length * 7);\n  opportunityScore = Math.min(99, opportunityScore);\n\n  const healthScore = Math.max(30, 95 - gaps.length * 12);\n  const tier = opportunityScore >= 75 ? 'Tier-A' : opportunityScore >= 58 ? 'Tier-B' : 'Tier-C';\n  const cleanDomain = String(d.domain || '').replace(/^https?:\\/\\/(www\\.)?/, '');\n\n  return {\n    json: {\n      domain: cleanDomain,\n      storeUrl: d.domain || `https://${cleanDomain}`,\n      storeTitle: d.storeTitle || cleanDomain,\n      tier,\n      opportunityScore,\n      healthScore,\n      estMonthlyAppSpendUsd: estSpend,\n      appsCount: apps.length,\n      detectedApps: apps.join(', ') || 'Minimal / Headless Custom',\n      missingStackGaps: gaps.join('; ') || 'No critical stack gaps',\n      gapsCount: gaps.length,\n      avgPrice: d.avgPrice ?? 0,\n      minPrice: d.minPrice ?? 0,\n      maxPrice: d.maxPrice ?? 0,\n      catalogSampleCount: d.catalogSampleCount ?? 0,\n      emails: Array.isArray(d.emails) ? d.emails.join(', ') : '',\n      instagram: d.socials?.instagram || '',\n      tiktok: d.socials?.tiktok || '',\n      auditedAt: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "sp-score-stack",
+      "name": "Calculate Spend, Gaps & Tier Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Store: {{ $json.storeTitle }} ({{ $json.domain }})\nOpportunity Tier: {{ $json.tier }} (Health Score: {{ $json.healthScore }}/100)\nEstimated App Spend: ${{ $json.estMonthlyAppSpendUsd }}/month\nDetected Apps: {{ $json.detectedApps }}\nDetected Stack Gaps: {{ $json.missingStackGaps }}\nCatalog Sample: {{ $json.catalogSampleCount }} products (Avg Price: ${{ $json.avgPrice }})\n\nWrite a concise 3-bullet executive audit brief (max 75 words total): (1) Current tech-stack maturity, (2) Highest-ROI conversion or retention fix based on the gaps, (3) Recommended priority action.",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "system",
+              "message": "You are a senior Shopify CRO and e-commerce technology analyst. Output crisp, factual, plain-text bullet points with zero fluff."
+            }
+          ]
+        }
+      },
+      "id": "sp-ai-brief",
+      "name": "Generate AI Executive Audit Brief",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2040,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "sp-openai-model",
+      "name": "OpenAI GPT-4o-Mini Analyst",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        280
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-dom",
+              "name": "domain",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "out-title",
+              "name": "storeTitle",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.storeTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "out-tier",
+              "name": "tier",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.tier }}",
+              "type": "string"
+            },
+            {
+              "id": "out-health",
+              "name": "healthScore",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.healthScore }}",
+              "type": "number"
+            },
+            {
+              "id": "out-spend",
+              "name": "estMonthlyAppSpendUsd",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.estMonthlyAppSpendUsd }}",
+              "type": "number"
+            },
+            {
+              "id": "out-apps-cnt",
+              "name": "appsCount",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.appsCount }}",
+              "type": "number"
+            },
+            {
+              "id": "out-apps",
+              "name": "detectedApps",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.detectedApps }}",
+              "type": "string"
+            },
+            {
+              "id": "out-gaps",
+              "name": "missingStackGaps",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.missingStackGaps }}",
+              "type": "string"
+            },
+            {
+              "id": "out-avg",
+              "name": "avgPrice",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.avgPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "out-cat",
+              "name": "catalogSampleCount",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.catalogSampleCount }}",
+              "type": "number"
+            },
+            {
+              "id": "out-emails",
+              "name": "emails",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.emails }}",
+              "type": "string"
+            },
+            {
+              "id": "out-ig",
+              "name": "instagram",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.instagram }}",
+              "type": "string"
+            },
+            {
+              "id": "out-tt",
+              "name": "tiktok",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.tiktok }}",
+              "type": "string"
+            },
+            {
+              "id": "out-ai",
+              "name": "aiActionBrief",
+              "value": "={{ ($json.text || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "out-ts",
+              "name": "auditedAt",
+              "value": "={{ $('Calculate Spend, Gaps & Tier Score').item.json.auditedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sp-assemble-record",
+      "name": "Assemble Final Audit Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2320,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Benchmarks",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "sp-upsert-sheet",
+      "name": "Upsert Store Benchmark to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        60
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-tier-a",
+              "leftValue": "={{ $json.tier }}",
+              "rightValue": "Tier-A",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "sp-route-tiera",
+      "name": "Route High-Priority Tier-A Stores",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2900,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((i) => i.json);\nconst count = items.length;\n\nconst slackLines = items.map((s, idx) =>\n  `*${idx + 1}. ${s.storeTitle}* (\\`${s.domain}\\`) — *${s.tier}* | Est. Spend: *$${s.estMonthlyAppSpendUsd}/mo* | Avg Price: *$${s.avgPrice}*\\n• *Apps:* ${s.detectedApps}\\n• *Gaps:* ${s.missingStackGaps}\\n• *AI Brief:* ${s.aiActionBrief.replace(/\\n+/g, ' ')}`\n);\n\nconst htmlRows = items.map((s) =>\n  `<tr>\n    <td style=\"padding:8px;border:1px solid #ddd;\"><strong>${s.domain}</strong><br/>${s.storeTitle}</td>\n    <td style=\"padding:8px;border:1px solid #ddd;\">$${s.estMonthlyAppSpendUsd}/mo (${s.appsCount} apps)</td>\n    <td style=\"padding:8px;border:1px solid #ddd;\">${s.missingStackGaps}</td>\n    <td style=\"padding:8px;border:1px solid #ddd;\">${s.aiActionBrief.replace(/\\n/g, '<br/>')}</td>\n  </tr>`\n).join('');\n\nreturn [\n  {\n    json: {\n      tierACount: count,\n      recipientEmail: $('Configure Watchlist & Thresholds').first().json.digestRecipientEmail || 'ops@yourcompany.com',\n      slackDigestText: `⚡ *Shopify Tech-Stack Audit Digest (${count} Tier-A Stores)*\\n\\n${slackLines.join('\\n\\n')}`,\n      emailSubject: `[Shopify Audit] ${count} Tier-A Storefront Benchmarks & AI Action Briefs`,\n      emailHtml: `<h2>Weekly Shopify Tech-Stack & Gap Digest (${count} Tier-A Stores)</h2><table style=\"border-collapse:collapse;width:100%;font-family:sans-serif;font-size:13px;\"><thead><tr style=\"background:#f3f4f6;\"><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Store</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Est. App Spend</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">Detected Gaps</th><th style=\"padding:8px;border:1px solid #ddd;text-align:left;\">AI Executive Brief</th></tr></thead><tbody>${htmlRows}</tbody></table>`\n    }\n  }\n];"
+      },
+      "id": "sp-compile-digest",
+      "name": "Compile Executive Alert Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackDigestText }}",
+        "otherOptions": {}
+      },
+      "id": "sp-slack-alert",
+      "name": "Send Tier-A Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3420,
+        -40
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-cred",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipientEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {}
+      },
+      "id": "sp-gmail-digest",
+      "name": "Email Executive HTML Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3420,
+        180
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-cred",
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "Run Manual 1-Click Test": {
       "main": [
         [
           {
-            "node": "Configure Target Stores",
+            "node": "Configure Watchlist & Thresholds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Configure Target Stores": {
+    "Weekly Monday 09:00 Schedule": {
       "main": [
         [
           {
-            "node": "Fetch Shopify Store Intelligence",
+            "node": "Configure Watchlist & Thresholds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Shopify Store Intelligence": {
+    "Configure Watchlist & Thresholds": {
       "main": [
         [
           {
-            "node": "Split Store Records",
+            "node": "Normalize & Validate Store URLs",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Split Store Records": {
+    "Normalize & Validate Store URLs": {
       "main": [
         [
           {
-            "node": "Format Spreadsheet Row",
+            "node": "Deduplicate Store Domains",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Spreadsheet Row": {
+    "Deduplicate Store Domains": {
       "main": [
         [
           {
-            "node": "Append Store Intel to Sheet",
+            "node": "Fetch Storefront Intelligence (RapidAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Storefront Intelligence (RapidAPI)": {
+      "main": [
+        [
+          {
+            "node": "Split Enriched Store Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Failed API Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Failed API Log": {
+      "main": [
+        [
+          {
+            "node": "Log API Errors to Error Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Enriched Store Records": {
+      "main": [
+        [
+          {
+            "node": "Filter Verified Shopify Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Verified Shopify Stores": {
+      "main": [
+        [
+          {
+            "node": "Calculate Spend, Gaps & Tier Score",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped Non-Shopify Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Spend, Gaps & Tier Score": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Executive Audit Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-Mini Analyst": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate AI Executive Audit Brief",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Executive Audit Brief": {
+      "main": [
+        [
+          {
+            "node": "Assemble Final Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Final Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Upsert Store Benchmark to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Store Benchmark to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Route High-Priority Tier-A Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route High-Priority Tier-A Stores": {
+      "main": [
+        [
+          {
+            "node": "Compile Executive Alert Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Executive Alert Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Tier-A Slack Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Executive HTML Digest",
             "type": "main",
             "index": 0
           }
