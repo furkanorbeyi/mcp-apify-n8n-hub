@@ -1,0 +1,290 @@
+{
+  "name": "Y Combinator Hiring Startups Lead Finder + B2B Tech Stack Enricher",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow automatically builds a fresh B2B outbound lead list of **actively hiring Y Combinator startups** filtered by industry and batch, then enriches each company's domain with contact emails, social links, and detected tech stack (Next.js, Stripe, HubSpot, Intercom, Cloudflare, etc.) — without headless browser RAM spikes.\n\nIdeal for B2B marketing agencies, SaaS outbound (SDR) teams, and technical recruiters looking for high-intent funded startups.\n\n### Setup\n1. Open **Configure YC Filters** and set your desired `industry` (e.g. `B2B`, `AI`, `Fintech`), `batch` (optional, e.g. `W24`), and `maxItems`.\n2. Add your RapidAPI key in the `x-rapidapi-key` header of **Fetch Hiring YC Startups** (free tier available at `rapidapi.com/furkanorbeyi/api/b2b-lead-enricher-shopify-intel-and-ai-data`).\n3. Connect your Google Sheets credential in **Save Enriched Leads to Sheet** and select your target spreadsheet.\n\n### Customization\n- Switch **Manual Trigger** to a weekly **Schedule Trigger** every Monday at 09:00.\n- Send qualified leads directly into HubSpot, Pipedrive, or Slack instead of Google Sheets.",
+        "height": 440,
+        "width": 480,
+        "color": 4
+      },
+      "id": "sticky-overview-2",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual-2",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "industry",
+              "value": "B2B",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "keyword",
+              "value": "AI",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "maxItems",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config-2",
+      "name": "Configure YC Filters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com/api/yc-startups",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "onlyHiring",
+              "value": "true"
+            },
+            {
+              "name": "industry",
+              "value": "={{ $json.industry }}"
+            },
+            {
+              "name": "keyword",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "enrichContacts",
+              "value": "true"
+            },
+            {
+              "name": "maxItems",
+              "value": "={{ $json.maxItems }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "b2b-lead-enricher-shopify-intel-and-ai-data.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-yc-2",
+      "name": "Fetch Hiring YC Startups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "split-yc-2",
+      "name": "Split Startup Leads",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "y1",
+              "name": "company",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "y2",
+              "name": "website",
+              "value": "={{ $json.website }}",
+              "type": "string"
+            },
+            {
+              "id": "y3",
+              "name": "batch",
+              "value": "={{ $json.batch }}",
+              "type": "string"
+            },
+            {
+              "id": "y4",
+              "name": "teamSize",
+              "value": "={{ $json.teamSize }}",
+              "type": "number"
+            },
+            {
+              "id": "y5",
+              "name": "oneLiner",
+              "value": "={{ $json.oneLiner }}",
+              "type": "string"
+            },
+            {
+              "id": "y6",
+              "name": "emails",
+              "value": "={{ ($json.contactEmails || []).join(\", \") }}",
+              "type": "string"
+            },
+            {
+              "id": "y7",
+              "name": "linkedin",
+              "value": "={{ $json.linkedinUrl || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "y8",
+              "name": "location",
+              "value": "={{ $json.location || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-yc-2",
+      "name": "Format Lead Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YC_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-yc-2",
+      "name": "Save Enriched Leads to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure YC Filters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure YC Filters": {
+      "main": [
+        [
+          {
+            "node": "Fetch Hiring YC Startups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Hiring YC Startups": {
+      "main": [
+        [
+          {
+            "node": "Split Startup Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Startup Leads": {
+      "main": [
+        [
+          {
+            "node": "Format Lead Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Lead Row": {
+      "main": [
+        [
+          {
+            "node": "Save Enriched Leads to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
