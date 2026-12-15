@@ -150,7 +150,7 @@
             {
               "id": "p-mail",
               "name": "candidateEmail",
-              "value": "you@example.com",
+              "value": "YOUR_ALERT_EMAIL",
               "type": "string"
             }
           ]
@@ -604,7 +604,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const jobs = $input.all().map((i) => i.json);\nconst lines = jobs.map((j, idx) =>\n  `*${idx + 1}. ${j.title}* @ *${j.company}* (Match *${j.matchScore}/100* · ${j.salaryDisplay} · ${j.location})\\n• *Skills:* ${j.matchedSkills}\\n• *Pitch:* _\"${j.aiApplicationPitch}\"_\\n• *Apply:* ${j.applyUrl}`\n);\n\nreturn [\n  {\n    json: {\n      topCount: jobs.length,\n      recipientEmail: $('Configure Candidate Profile & Filters').first().json.candidateEmail || 'you@example.com',\n      slackDigest: `🌍 *Daily 4-Board Remote Tech Jobs Digest (${jobs.length} Top Matches)*\\n\\n${lines.join('\\n\\n')}`,\n      emailSubject: `[Remote Job Radar] ${jobs.length} High-Match Remote Roles Today`,\n      emailHtml: `<h2>${jobs.length} High-Match Remote Tech Roles</h2><ul>` + jobs.map((j) => `<li><strong><a href=\"${j.applyUrl}\">${j.title} @ ${j.company}</a></strong> (${j.matchScore}/100 · ${j.salaryDisplay} · ${j.location})<br/><em>Pitch:</em> ${j.aiApplicationPitch}</li>`).join('') + `</ul>`\n    }\n  }\n];"
+        "jsCode": "const jobs = $input.all().map((i) => i.json);\nconst lines = jobs.map((j, idx) =>\n  `*${idx + 1}. ${j.title}* @ *${j.company}* (Match *${j.matchScore}/100* · ${j.salaryDisplay} · ${j.location})\\n• *Skills:* ${j.matchedSkills}\\n• *Pitch:* _\"${j.aiApplicationPitch}\"_\\n• *Apply:* ${j.applyUrl}`\n);\n\nreturn [\n  {\n    json: {\n      topCount: jobs.length,\n      recipientEmail: $('Configure Candidate Profile & Filters').first().json.candidateEmail || 'YOUR_ALERT_EMAIL',\n      slackDigest: `🌍 *Daily 4-Board Remote Tech Jobs Digest (${jobs.length} Top Matches)*\\n\\n${lines.join('\\n\\n')}`,\n      emailSubject: `[Remote Job Radar] ${jobs.length} High-Match Remote Roles Today`,\n      emailHtml: `<h2>${jobs.length} High-Match Remote Tech Roles</h2><ul>` + jobs.map((j) => `<li><strong><a href=\"${j.applyUrl}\">${j.title} @ ${j.company}</a></strong> (${j.matchScore}/100 · ${j.salaryDisplay} · ${j.location})<br/><em>Pitch:</em> ${j.aiApplicationPitch}</li>`).join('') + `</ul>`\n    }\n  }\n];"
       },
       "id": "rj-compile-digest",
       "name": "Compile Daily Top-Matches Digest",
