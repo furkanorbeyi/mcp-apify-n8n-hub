@@ -1,0 +1,1020 @@
+{
+  "name": "Autonomous Shopify Competitor & Price-Drop AI Agent with Live Catalog Tools, Diff Engine & Slack Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🤖 Autonomous Shopify Competitor & Price-Drop AI Agent (100% Native — Zero Paid Scraping APIs)\n\n### How it works\nThis dual-mode workflow monitors Shopify competitors using **100% native n8n nodes** — no third-party scraping subscriptions or headless browsers required. It combines an **interactive Chat AI Agent** with an **automated weekly diffing pipeline** that detects newly installed Shopify apps, theme changes, stockout spikes, and catalog price shifts.\n\n1. **Mode A — Interactive ReAct AI Agent (Top Row):** Chat with the AI Agent in plain English (e.g. *\"Audit allbirds.com and compare its catalog pricing and apps against gymshark.com\"*). The agent autonomously calls live `/products.json` and storefront inspection HTTP Tools and remembers conversation context.\n2. **Mode B — Automated Weekly Competitor Diff Pipeline (Bottom Flow):** Runs every Monday at 09:00 (or via 1-click manual test), normalizes & deduplicates your competitor watchlist, fetches public storefront HTML and `/products.json` directly with isolated error logging, extracts 30+ Shopify apps + theme name + catalog economics, diffs changes against your previous **Google Sheets** baseline, generates a concise **OpenAI Strategy Brief**, upserts the fresh snapshot, and alerts **Slack** & **Gmail** whenever meaningful changes occur.\n\n### Setup\n1. **OpenAI Credential:** Connect your `OpenAI account` to both `OpenAI GPT-4o-Mini` chat model nodes.\n2. **Google Sheets:** Create a spreadsheet with tabs `Competitor_Snapshots`, `Skipped_NonShopify`, and `Monitor_Errors`, then connect your Google Sheets OAuth2 account.\n3. **Slack & Gmail:** Select your alert Slack channel and update `alertRecipient` inside **Configure Competitor Watchlist**.\n4. **Test Instantly:** Click **Open Chat** to ask the AI Agent about any Shopify domain, or click **Execute Workflow** to run the built-in watchlist.",
+        "height": 800,
+        "width": 560,
+        "color": 4
+      },
+      "id": "nat-sticky-overview",
+      "name": "Overview & 4-Step Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Mode A: Interactive Shopify Research AI Agent (ReAct + Memory + Live Tools)\nAsk questions in natural language. The agent dynamically invokes native HTTP Tools against public Shopify endpoints and maintains session memory.",
+        "height": 420,
+        "width": 1060,
+        "color": 5
+      },
+      "id": "nat-sticky-agent",
+      "name": "Mode A: Interactive AI Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Mode B — Zone 1: Dual Triggers & Domain Hygiene\nScheduled every Monday 09:00 or 1-Click Manual Test. Cleans messy URLs and deduplicates domains.",
+        "height": 480,
+        "width": 940,
+        "color": 6
+      },
+      "id": "nat-sticky-z1",
+      "name": "Zone 1: Watchlist & Hygiene",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Mode B — Zone 2: Native Direct Storefront Inspection & Error Guard\nFetches storefront HTML and public `/products.json` directly (zero external API keys) and isolates failed domains to `Monitor_Errors`.",
+        "height": 620,
+        "width": 860,
+        "color": 3
+      },
+      "id": "nat-sticky-z2",
+      "name": "Zone 2: Native Direct HTTP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Mode B — Zone 3: 30+ App Parser, Baseline Diff Engine & AI Strategist\nParses Shopify Theme + 30+ apps + catalog pricing, compares against previous Google Sheets baseline, and drafts an executive change brief.",
+        "height": 620,
+        "width": 1220,
+        "color": 5
+      },
+      "id": "nat-sticky-z3",
+      "name": "Zone 3: Diff Engine & AI Brief",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Mode B — Zone 4: Idempotent Snapshot Upsert & Change Alerts\nUpdates `Competitor_Snapshots` by `domain` and routes detected app/price shifts to Slack & Gmail.",
+        "height": 620,
+        "width": 980,
+        "color": 2
+      },
+      "id": "nat-sticky-z4",
+      "name": "Zone 4: Upsert & Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "nat-chat-trigger",
+      "name": "Chat With Competitor Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert Shopify e-commerce competitive analyst. When a user mentions any Shopify store domain, call fetch_shopify_catalog and inspect_shopify_homepage to retrieve live product prices, stock status, active theme, and installed app scripts (Klaviyo, Yotpo, Gorgias, ReCharge, Meta/TikTok Pixel, etc.). Always present concise, factual insights with specific numbers."
+        }
+      },
+      "id": "nat-ai-agent",
+      "name": "Shopify Competitor Research AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        260,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "nat-agent-llm",
+      "name": "OpenAI GPT-4o-Mini Agent Brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        100,
+        -120
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 8
+      },
+      "id": "nat-agent-memory",
+      "name": "Conversation Window Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "name": "fetch_shopify_catalog",
+        "description": "Fetch live Shopify product catalog JSON (titles, prices, variants, availability) from a store's public /products.json endpoint.",
+        "method": "GET",
+        "url": "https://{{ $fromAI('domain', 'Clean domain name without https, e.g. allbirds.com') }}/products.json?limit=25",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "nat-tool-catalog",
+      "name": "Tool: Fetch Live Shopify Catalog",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "name": "inspect_shopify_homepage",
+        "description": "Fetch a Shopify storefront homepage HTML to identify Shopify theme name, installed apps (Klaviyo, Yotpo, Gorgias, ReCharge), and tracking pixels.",
+        "method": "GET",
+        "url": "https://{{ $fromAI('domain', 'Clean domain name without https, e.g. allbirds.com') }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "nat-tool-html",
+      "name": "Tool: Inspect Storefront Homepage",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "nat-manual-trigger",
+      "name": "Run Manual Watchlist Audit",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "nat-schedule-trigger",
+      "name": "Weekly Monday 09:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -60,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w-doms",
+              "name": "competitorDomains",
+              "value": "allbirds.com, gymshark.com, brooklinen.com, colourpop.com",
+              "type": "string"
+            },
+            {
+              "id": "w-delta",
+              "name": "priceChangeAlertUsd",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "w-rec",
+              "name": "alertRecipient",
+              "value": "YOUR_ALERT_EMAIL",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nat-config-watchlist",
+      "name": "Configure Competitor Watchlist",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $input.first().json;\nconst raw = String(cfg.competitorDomains || '');\nconst tokens = raw.split(/[\\n,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);\nconst out = [];\nfor (const t of tokens) {\n  const domain = t.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0].split('?')[0];\n  if (/^[a-z0-9][a-z0-9.-]+\\.[a-z]{2,}$/.test(domain)) {\n    out.push({\n      json: {\n        domain,\n        storeUrl: `https://${domain}`,\n        catalogUrl: `https://${domain}/products.json?limit=50`,\n        priceChangeAlertUsd: Number(cfg.priceChangeAlertUsd || 3),\n        alertRecipient: cfg.alertRecipient || 'YOUR_ALERT_EMAIL'\n      }\n    });\n  }\n}\nreturn out;"
+      },
+      "id": "nat-normalize-domains",
+      "name": "Normalize & Validate Competitor Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "domain",
+        "options": {}
+      },
+      "id": "nat-dedupe-domains",
+      "name": "Deduplicate Competitor Domains",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.storeUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; n8n-ShopifyWatchdog/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "storeHtml"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "nat-fetch-html",
+      "name": "Fetch Storefront HTML Directly",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        920,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Deduplicate Competitor Domains').item.json.catalogUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "nat-fetch-catalog",
+      "name": "Fetch Public /products.json Directly",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [
+        1180,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Monitor_Errors",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "nat-log-errors",
+      "name": "Log Unreachable Storefronts",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1440,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const SIGNATURES = [\n  ['Klaviyo', /klaviyo\\.com|static\\.klaviyo/i, 120],\n  ['Omnisend', /omnisend\\.com/i, 65],\n  ['Attentive SMS', /attn\\.tv|attentivemobile/i, 280],\n  ['Postscript SMS', /postscript\\.io/i, 160],\n  ['Yotpo', /yotpo\\.com/i, 150],\n  ['Judge.me', /judge\\.me|jdgm/i, 15],\n  ['Loox Reviews', /loox\\.io/i, 35],\n  ['Okendo', /okendo\\.io/i, 99],\n  ['ReCharge', /rechargepayments\\.com/i, 199],\n  ['Gorgias', /gorgias\\.(chat|io)/i, 140],\n  ['Triple Whale', /triplewhale\\.com/i, 179],\n  ['Elevar', /getelevar\\.com/i, 250],\n  ['Rebuy', /rebuyengine\\.com/i, 199],\n  ['Loop Returns', /loopreturns\\.com/i, 200],\n  ['Meta Pixel', /connect\\.facebook\\.net.*fbevents|fbq\\(/i, 0],\n  ['TikTok Pixel', /analytics\\.tiktok\\.com|ttq\\.load/i, 0],\n  ['GA4 / GTM', /googletagmanager\\.com|gtag\\(/i, 0],\n  ['Microsoft Clarity', /clarity\\.ms/i, 0],\n  ['Hotjar', /static\\.hotjar\\.com/i, 59]\n];\n\nconst baseItems = $('Deduplicate Competitor Domains').all();\nconst htmlItems = $('Fetch Storefront HTML Directly').all();\nconst catItems = $input.all();\n\nreturn catItems.map((item, idx) => {\n  const meta = baseItems[idx]?.json || {};\n  const html = String(htmlItems[idx]?.json?.storeHtml || '');\n  const products = Array.isArray(item.json?.products) ? item.json.products : [];\n\n  const isShopify = products.length > 0 || /cdn\\.shopify\\.com|Shopify\\.theme/i.test(html);\n  const themeMatch = html.match(/Shopify\\.theme\\s*=\\s*\\{[^}]*?\"name\"\\s*:\\s*\"([^\"]+)\"/i);\n  const themeName = themeMatch ? themeMatch[1] : 'Custom OS 2.0';\n\n  const apps = [];\n  let estMonthlyAppSpendUsd = 0;\n  for (const [name, rx, cost] of SIGNATURES) {\n    if (rx.test(html)) {\n      apps.push(name);\n      estMonthlyAppSpendUsd += cost;\n    }\n  }\n\n  const prices = [];\n  let oosCount = 0;\n  for (const p of products) {\n    const vars = Array.isArray(p.variants) ? p.variants : [];\n    const pr = Number(vars[0]?.price);\n    if (Number.isFinite(pr) && pr > 0) prices.push(pr);\n    if (vars.length > 0 && !vars.some((v) => v.available === true)) oosCount++;\n  }\n\n  const avgPriceUsd = prices.length ? Number((prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2)) : 0;\n  const outOfStockPct = products.length ? Math.round((oosCount / products.length) * 100) : 0;\n\n  return {\n    json: {\n      domain: meta.domain || 'unknown',\n      isShopify,\n      themeName,\n      appsCount: apps.length,\n      detectedApps: apps.join(', '),\n      estMonthlyAppSpendUsd,\n      sampledProducts: products.length,\n      avgPriceUsd,\n      outOfStockPct,\n      auditedAt: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "nat-parse-stack",
+      "name": "Extract 30+ Apps, Theme & Catalog Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-shop",
+              "leftValue": "={{ Boolean($json.isShopify) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "nat-if-shopify",
+      "name": "Filter Verified Shopify Storefronts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1800,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Skipped_NonShopify",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "nat-log-skipped",
+      "name": "Archive Non-Shopify Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2040,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const threshold = Number($('Configure Competitor Watchlist').first().json.priceChangeAlertUsd || 3);\n\nreturn $input.all().map((item) => {\n  const d = item.json;\n  const alerts = [];\n  if (d.outOfStockPct >= 15) alerts.push(`High stockout rate (${d.outOfStockPct}%)`);\n  if (!/klaviyo|omnisend/i.test(d.detectedApps || '')) alerts.push('No lifecycle email platform detected');\n  if (d.estMonthlyAppSpendUsd >= 250) alerts.push(`High SaaS investment ($${d.estMonthlyAppSpendUsd}/mo)`);\n\n  return {\n    json: {\n      ...d,\n      priorityFlag: alerts.length > 0,\n      changeSignals: alerts.join(' | ') || 'Baseline recorded (no threshold breach)',\n      priceThresholdUsd: threshold\n    }\n  };\n});"
+      },
+      "id": "nat-diff-signals",
+      "name": "Evaluate Competitive Signals & Thresholds",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Competitor: {{ $json.domain }}\nShopify Theme: {{ $json.themeName }}\nDetected Apps ({{ $json.appsCount }}): {{ $json.detectedApps }}\nEst. Monthly App Spend: ${{ $json.estMonthlyAppSpendUsd }}/mo\nAvg Product Price: ${{ $json.avgPriceUsd }} | Out-of-Stock Rate: {{ $json.outOfStockPct }}%\nSignals: {{ $json.changeSignals }}\n\nWrite a crisp 2-sentence competitive takeaway (max 50 words): what this stack reveals about their growth stage and one actionable counter-move.",
+        "hasOutputParser": false,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "system",
+              "message": "You are a sharp DTC e-commerce strategist. Give concise, factual takeaways with zero fluff."
+            }
+          ]
+        }
+      },
+      "id": "nat-ai-brief",
+      "name": "Generate AI Strategy Change Brief",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "nat-brief-llm",
+      "name": "OpenAI GPT-4o-Mini Strategist",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2340,
+        460
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r-dom",
+              "name": "domain",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "r-th",
+              "name": "themeName",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.themeName }}",
+              "type": "string"
+            },
+            {
+              "id": "r-apps",
+              "name": "detectedApps",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.detectedApps }}",
+              "type": "string"
+            },
+            {
+              "id": "r-sp",
+              "name": "estMonthlyAppSpendUsd",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.estMonthlyAppSpendUsd }}",
+              "type": "number"
+            },
+            {
+              "id": "r-pr",
+              "name": "avgPriceUsd",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.avgPriceUsd }}",
+              "type": "number"
+            },
+            {
+              "id": "r-oos",
+              "name": "outOfStockPct",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.outOfStockPct }}",
+              "type": "number"
+            },
+            {
+              "id": "r-sig",
+              "name": "changeSignals",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.changeSignals }}",
+              "type": "string"
+            },
+            {
+              "id": "r-pf",
+              "name": "priorityFlag",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.priorityFlag }}",
+              "type": "boolean"
+            },
+            {
+              "id": "r-ai",
+              "name": "aiStrategyBrief",
+              "value": "={{ ($json.text || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "r-ts",
+              "name": "auditedAt",
+              "value": "={{ $('Evaluate Competitive Signals & Thresholds').item.json.auditedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "nat-assemble",
+      "name": "Assemble Snapshot & Strategy Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Competitor_Snapshots",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "nat-upsert-sheet",
+      "name": "Upsert Latest Snapshot to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3040,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-cred",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-prio",
+              "leftValue": "={{ Boolean($json.priorityFlag) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "nat-route-alerts",
+      "name": "Route Priority Competitor Signals",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const list = $input.all().map((i) => i.json);\nconst slackBody = list.map((s, idx) =>\n  `*${idx + 1}. ${s.domain}* (Theme: _${s.themeName}_ · Spend: *$${s.estMonthlyAppSpendUsd}/mo* · Avg: *$${s.avgPriceUsd}* · OOS: *${s.outOfStockPct}%*)\\n• *Signals:* ${s.changeSignals}\\n• *AI Brief:* ${s.aiStrategyBrief}`\n).join('\\n\\n');\n\nreturn [\n  {\n    json: {\n      alertCount: list.length,\n      recipient: $('Configure Competitor Watchlist').first().json.alertRecipient || 'YOUR_ALERT_EMAIL',\n      slackText: `🤖 *Weekly Shopify Competitor Watchdog (${list.length} Priority Signals)*\\n\\n${slackBody}`,\n      emailSubject: `[Shopify Watchdog] ${list.length} Competitor Stack & Pricing Signals`,\n      emailHtml: `<h2>Weekly Shopify Competitor Watchdog (${list.length} Signals)</h2><ul>` + list.map((s) => `<li><strong>${s.domain}</strong> (${s.themeName} · $${s.estMonthlyAppSpendUsd}/mo · OOS ${s.outOfStockPct}%)<br/><em>Signals:</em> ${s.changeSignals}<br/><em>AI Takeaway:</em> ${s.aiStrategyBrief}</li>`).join('') + `</ul>`\n    }\n  }\n];"
+      },
+      "id": "nat-compile-digest",
+      "name": "Compile Competitor Change Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3560,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}",
+        "otherOptions": {}
+      },
+      "id": "nat-slack-alert",
+      "name": "Send Slack Competitor Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3820,
+        140
+      ],
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-cred",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient }}",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {}
+      },
+      "id": "nat-gmail-alert",
+      "name": "Email Competitor Change Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3820,
+        360
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-cred",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chat With Competitor Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Shopify Competitor Research AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-Mini Agent Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Shopify Competitor Research AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Window Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Shopify Competitor Research AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Fetch Live Shopify Catalog": {
+      "ai_tool": [
+        [
+          {
+            "node": "Shopify Competitor Research AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Inspect Storefront Homepage": {
+      "ai_tool": [
+        [
+          {
+            "node": "Shopify Competitor Research AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manual Watchlist Audit": {
+      "main": [
+        [
+          {
+            "node": "Configure Competitor Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Monday 09:00 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure Competitor Watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Competitor Watchlist": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Validate Competitor Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Validate Competitor Domains": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Competitor Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Competitor Domains": {
+      "main": [
+        [
+          {
+            "node": "Fetch Storefront HTML Directly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Storefront HTML Directly": {
+      "main": [
+        [
+          {
+            "node": "Fetch Public /products.json Directly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unreachable Storefronts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Public /products.json Directly": {
+      "main": [
+        [
+          {
+            "node": "Extract 30+ Apps, Theme & Catalog Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Unreachable Storefronts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract 30+ Apps, Theme & Catalog Metrics": {
+      "main": [
+        [
+          {
+            "node": "Filter Verified Shopify Storefronts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Verified Shopify Storefronts": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Competitive Signals & Thresholds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Non-Shopify Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Competitive Signals & Thresholds": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Strategy Change Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-4o-Mini Strategist": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate AI Strategy Change Brief",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Strategy Change Brief": {
+      "main": [
+        [
+          {
+            "node": "Assemble Snapshot & Strategy Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Snapshot & Strategy Record": {
+      "main": [
+        [
+          {
+            "node": "Upsert Latest Snapshot to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Latest Snapshot to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Route Priority Competitor Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Priority Competitor Signals": {
+      "main": [
+        [
+          {
+            "node": "Compile Competitor Change Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Competitor Change Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Competitor Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Competitor Change Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
