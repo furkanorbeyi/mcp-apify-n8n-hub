@@ -1,3 +1,5 @@
+> **NEW — 100% Native n8n E-Commerce & B2B AI Agent Vault (Zero Paid Scraping APIs):** Try Workflow #1 FREE ([native-1-shopify-ai-competitor-watchdog.json](templates/native-1-shopify-ai-competitor-watchdog.json)) or get the full **5-Workflow Vault (130 Nodes + 5 Google Sheets Starters + 342 Shopify DTC Brand Benchmarks CSV)** on Gumroad: **[Get the $29 Vault →](https://forbeyi.gumroad.com/l/bcrvfi)**
+
 # MCP Servers, Apify Actors & n8n Data Pipelines Hub
 
 A growing collection of **ultra-fast, zero-browser** data extraction APIs and **Model Context Protocol (MCP) Servers** built for **Claude Desktop, Cursor, n8n, Make, and autonomous AI agents**.
