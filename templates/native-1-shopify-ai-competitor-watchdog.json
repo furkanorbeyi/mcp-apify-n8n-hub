@@ -113,13 +113,13 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "You are an expert Shopify e-commerce competitive analyst. When a user mentions any Shopify store domain, call fetch_shopify_catalog and inspect_shopify_homepage to retrieve live product prices, stock status, active theme, and installed app scripts (Klaviyo, Yotpo, Gorgias, ReCharge, Meta/TikTok Pixel, etc.). Always present concise, factual insights with specific numbers."
+          "systemMessage": "=You are an expert Shopify e-commerce competitive analyst. When a user mentions any Shopify store domain, call fetch_shopify_catalog and inspect_shopify_homepage to retrieve live product prices, stock status, active theme, and installed app scripts (Klaviyo, Yotpo, Gorgias, ReCharge, Meta/TikTok Pixel, etc.). Always present concise, factual insights with specific numbers."
         }
       },
       "id": "nat-ai-agent",
       "name": "Shopify Competitor Research AI Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 1.7,
+      "typeVersion": 2.2,
       "position": [
         260,
         -320
@@ -129,9 +129,8 @@
       "parameters": {
         "model": {
           "__rl": true,
-          "value": "gpt-4o-mini",
           "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
+          "value": "gpt-4o-mini"
         },
         "options": {
           "temperature": 0.2
@@ -498,20 +497,12 @@
       "parameters": {
         "promptType": "define",
         "text": "=Competitor: {{ $json.domain }}\nShopify Theme: {{ $json.themeName }}\nDetected Apps ({{ $json.appsCount }}): {{ $json.detectedApps }}\nEst. Monthly App Spend: ${{ $json.estMonthlyAppSpendUsd }}/mo\nAvg Product Price: ${{ $json.avgPriceUsd }} | Out-of-Stock Rate: {{ $json.outOfStockPct }}%\nSignals: {{ $json.changeSignals }}\n\nWrite a crisp 2-sentence competitive takeaway (max 50 words): what this stack reveals about their growth stage and one actionable counter-move.",
-        "hasOutputParser": false,
-        "messages": {
-          "messageValues": [
-            {
-              "type": "system",
-              "message": "You are a sharp DTC e-commerce strategist. Give concise, factual takeaways with zero fluff."
-            }
-          ]
-        }
+        "options": {}
       },
       "id": "nat-ai-brief",
       "name": "Generate AI Strategy Change Brief",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.5,
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
       "position": [
         2340,
         240
@@ -521,9 +512,8 @@
       "parameters": {
         "model": {
           "__rl": true,
-          "value": "gpt-4o-mini",
           "mode": "list",
-          "cachedResultName": "gpt-4o-mini"
+          "value": "gpt-4o-mini"
         },
         "options": {
           "temperature": 0.2
