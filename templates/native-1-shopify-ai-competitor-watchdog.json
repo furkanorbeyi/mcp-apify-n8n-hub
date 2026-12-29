@@ -113,7 +113,8 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "=You are an expert Shopify e-commerce competitive analyst. When a user mentions any Shopify store domain, call fetch_shopify_catalog and inspect_shopify_homepage to retrieve live product prices, stock status, active theme, and installed app scripts (Klaviyo, Yotpo, Gorgias, ReCharge, Meta/TikTok Pixel, etc.). Always present concise, factual insights with specific numbers."
+          "systemMessage": "=You are an expert Shopify e-commerce competitive analyst. When a user mentions any Shopify store domain, call fetch_shopify_catalog and inspect_shopify_homepage to retrieve live product prices, stock status, active theme, and installed app scripts (Klaviyo, Yotpo, Gorgias, ReCharge, Meta/TikTok Pixel, etc.). Always present concise, factual insights with specific numbers.\n\nSafety rule: If an HTTP tool returns HTTP 429, 403, timeout, or malformed JSON, do NOT retry the same URL in a loop — report the status once and stop.",
+          "maxIterations": 4
         }
       },
       "id": "nat-ai-agent",
@@ -330,7 +331,8 @@
       "position": [
         920,
         240
-      ]
+      ],
+      "retryOnFail": false
     },
     {
       "parameters": {
@@ -357,7 +359,8 @@
       "position": [
         1180,
         240
-      ]
+      ],
+      "retryOnFail": false
     },
     {
       "parameters": {
@@ -497,7 +500,9 @@
       "parameters": {
         "promptType": "define",
         "text": "=Competitor: {{ $json.domain }}\nShopify Theme: {{ $json.themeName }}\nDetected Apps ({{ $json.appsCount }}): {{ $json.detectedApps }}\nEst. Monthly App Spend: ${{ $json.estMonthlyAppSpendUsd }}/mo\nAvg Product Price: ${{ $json.avgPriceUsd }} | Out-of-Stock Rate: {{ $json.outOfStockPct }}%\nSignals: {{ $json.changeSignals }}\n\nWrite a crisp 2-sentence competitive takeaway (max 50 words): what this stack reveals about their growth stage and one actionable counter-move.",
-        "options": {}
+        "options": {
+          "maxIterations": 4
+        }
       },
       "id": "nat-ai-brief",
       "name": "Generate AI Strategy Change Brief",
